@@ -31,6 +31,7 @@ namespace RuthlessConquest {
                 new RectangleWidget { FillColor = Colors.Back, OutlineColor = Colors.ForeDim, OutlineThickness = 2f }, new InterlaceWidget(), null
             ];
             StackPanelWidget panel1 = new() {
+                HorizontalAlignment = WidgetAlignment.Center,
                 Direction = LayoutDirection.Vertical,
                 Margin = new Vector2(10f, 10f),
                 Children = {

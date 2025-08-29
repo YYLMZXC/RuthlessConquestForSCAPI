@@ -96,7 +96,21 @@ namespace RuthlessConquest {
                 }
                 else if (Client.Error != null) {
                     DialogsManager.HideDialog(this);
-                    DialogsManager.ShowDialog(null, new MessageDialog("CANNOT CONNECT", Client.Error.Message, "OK", null, null));
+                    bool notFound = true;
+                    foreach (Dialog dialog in DialogsManager.Dialogs) {
+                        if (dialog is MessageDialog messageDialog) {
+                            notFound = false;
+                            messageDialog.LargeLabelWidget.Text = "CANNOT CONNECT";
+                            messageDialog.SmallLabelWidget.Text = Client.Error.Message;
+                            messageDialog.Button1Widget.Text = "OK";
+                            messageDialog.Button1Widget.IsVisible = true;
+                            messageDialog.Button2Widget.IsVisible = false;
+                            messageDialog.Handler = null;
+                        }
+                    }
+                    if (notFound) {
+                        DialogsManager.ShowDialog(null, new MessageDialog("CANNOT CONNECT", Client.Error.Message, "OK", null, null));
+                    }
                     Client.Dispose();
                     Server?.Dispose();
                 }

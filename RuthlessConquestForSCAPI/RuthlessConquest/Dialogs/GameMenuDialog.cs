@@ -296,7 +296,7 @@ namespace RuthlessConquest {
         }
 
         public void Dismiss(bool disconnect) {
-            IsEnabled = false;
+            IsUpdateEnabled = false;
             DialogsManager.HideDialog(this);
             if (GameScreen.Server != null
                 && GameScreen.Server.IsUsingInProcessTransmitter) {
