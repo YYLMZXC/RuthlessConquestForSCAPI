@@ -1,0 +1,57 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+        <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+        <OutputType>Library</OutputType>
+        <RootNamespace>Game</RootNamespace>
+        <TargetFramework>net9.0</TargetFramework>
+        <AssemblyName>RuthlessConquestForSCAPI</AssemblyName>
+        <Deterministic>true</Deterministic>
+        <LangVersion>preview</LangVersion>
+        <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+        <Nullable>disable</Nullable>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+        <GenerateDependencyFile>false</GenerateDependencyFile>
+        <ErrorReport>prompt</ErrorReport>
+    </PropertyGroup>
+    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+        <DebugType>pdbonly</DebugType>
+        <OutputPath>bin\Debug\</OutputPath>
+    </PropertyGroup>
+    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+        <DebugType>none</DebugType>
+        <OutputPath>bin\Release\</OutputPath>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="SurvivalcraftAPI.Engine" Version="1.8.1.2" />
+        <PackageReference Include="SurvivalcraftAPI.EntitySystem" Version="1.8.1.2" />
+        <PackageReference Include="SurvivalcraftAPI.Survivalcraft" Version="1.8.1.2" />
+    </ItemGroup>
+    <ItemGroup>
+        <Compile Include="RCEntryButton.cs" />
+        <Compile Include="RCModLoader.cs" /> 
+        <Compile Include="RuthlessConquest\**\*.cs" Exclude="RuthlessConquest\Abandoned\*.cs" />
+        <Compile Include="Engine.OldSerialization\**\*.cs" />
+        <Compile Include="Comms\**\*.cs" />
+        <Compile Include="Comms.Drt\**\*.cs" />
+    </ItemGroup>
+    <ItemGroup>
+        <None Update="Assets\**">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Remove="Assets\RCDialogs\**" />
+        <None Update="modinfo.json">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="icon.png">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+    <ItemGroup>
+      <Folder Include="RuthlessConquest\Abandoned\" />
+    </ItemGroup>
+    <ItemGroup>
+      <EmbeddedResource Remove="Assets\RCDialogs\**" />
+    </ItemGroup>
+</Project>

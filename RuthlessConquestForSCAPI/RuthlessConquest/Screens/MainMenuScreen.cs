@@ -1,0 +1,156 @@
+using Engine;
+using Engine.Graphics;
+using Engine.Input;
+using Game;
+
+namespace RuthlessConquest {
+    public class MainMenuScreen : Screen {
+        public string VersionString = string.Empty;
+
+        public RectangleWidget LogoWidget;
+
+        //public MotdWidget MotdWidget;
+
+        public ButtonWidget PracticeButton;
+
+        public ButtonWidget PlayButton;
+
+        public ButtonWidget SettingsButton;
+
+        public ButtonWidget MoreGamesButton;
+
+        public BevelledButtonWidget SCEntryButton;
+
+        public MainMenuScreen() {
+            Widget[] root = [new BackgroundWidget(), new BoidsWidget(), new InterlaceWidget(), null];
+            StackPanelWidget panel1 = new() {
+                Direction = LayoutDirection.Vertical,
+                HorizontalAlignment = WidgetAlignment.Center,
+                Children = { new CanvasWidget { Size = new Vector2(0f, float.PositiveInfinity) } }
+            };
+            LogoWidget = new RectangleWidget {
+                Subtexture = new Subtexture(Textures.Gui.Logo, Vector2.Zero, Vector2.One),
+                Size = new Vector2(425f, 154.7f),
+                Texcoord1 = new Vector2(0f, 0.04f),
+                Texcoord2 = new Vector2(1f, 0.95f),
+                FillColor = Colors.High,
+                OutlineColor = Color.Transparent,
+                HorizontalAlignment = WidgetAlignment.Center,
+                VerticalAlignment = WidgetAlignment.Center
+            };
+            panel1.Children.Add(LogoWidget);
+            panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, float.PositiveInfinity) });
+            //MotdWidget = new() { Size = new Vector2(float.PositiveInfinity, 70f) };
+            //obj2.Children.Add(MotdWidget);
+            panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, float.PositiveInfinity) });
+            StackPanelWidget panel2 = new() { HorizontalAlignment = WidgetAlignment.Center };
+            PracticeButton = new BevelledButtonWidget { Text = "PRACTICE", Size = new Vector2(300f, 60f) };
+            panel2.Children.Add(PracticeButton);
+            panel2.Children.Add(new CanvasWidget { Size = new Vector2(8f, 0f) });
+            PlayButton = new BevelledButtonWidget { Text = "MULTIPLAYER", Size = new Vector2(300f, 60f) };
+            panel2.Children.Add(PlayButton);
+            panel1.Children.Add(panel2);
+            panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, 5f) });
+            StackPanelWidget panel3 = new() { HorizontalAlignment = WidgetAlignment.Center };
+            SettingsButton = new BevelledButtonWidget { Text = "SETTINGS", Size = new Vector2(300f, 60f) };
+            panel3.Children.Add(SettingsButton);
+            panel3.Children.Add(new CanvasWidget { Size = new Vector2(8f, 0f) });
+            MoreGamesButton = new BevelledButtonWidget { Text = "MORE GAMES...", Size = new Vector2(300f, 60f) };
+            panel3.Children.Add(MoreGamesButton);
+            panel1.Children.Add(panel3);
+            panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, float.PositiveInfinity) });
+            panel1.Children.Add(
+                new StackPanelWidget {
+                    HorizontalAlignment = WidgetAlignment.Center,
+                    Children = {
+                        new LabelWidget { Text = "Copyright 2018-2022  ", FontScale = 0.75f },
+                        new LinkWidget {
+                            Text = "Candy Rufus Games",
+                            Url = "https://kaalus.wordpress.com",
+                            IsEnabled = false,
+                            Color = Colors.High,
+                            FontScale = 0.75f
+                        },
+                        new LabelWidget { Text = "  Version " + VersionsManager.Version, FontScale = 0.75f }
+                    }
+                }
+            );
+            panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, 5f) });
+            root[3] = panel1;
+            Children.Add(root);
+            SCEntryButton = new BevelledButtonWidget { Size = new Vector2(60f, 60f) };
+            SCEntryButton.AddChildren(
+                new RectangleWidget {
+                    Size = new Vector2(32f, 32f),
+                    TextureLinearFilter = true,
+                    HorizontalAlignment = WidgetAlignment.Center,
+                    VerticalAlignment = WidgetAlignment.Center,
+                    Subtexture = ContentManager.Get<Subtexture>("RCTextures/Gui/Survivalcraft2Icon"),
+                    OutlineColor = Color.Transparent,
+                    FillColor = Color.White,
+                    IsVisible = true,
+                    TextureAnisotropicFilter = true,
+                    BlendState = BlendState.NonPremultiplied
+                }
+            );
+            Children.Add(
+                new StackPanelWidget {
+                    Direction = LayoutDirection.Vertical,
+                    HorizontalAlignment = WidgetAlignment.Far,
+                    VerticalAlignment = WidgetAlignment.Far,
+                    Margin = new Vector2(8f, 8f),
+                    Children = { SCEntryButton }
+                }
+            );
+        }
+
+        public override void Enter(object[] parameters) {
+            //Children.Find<MotdWidget>().Restart();
+        }
+
+        public override void Leave() {
+            Keyboard.BackButtonQuitsApp = false;
+        }
+
+        public override void Update() {
+            Keyboard.BackButtonQuitsApp = true;
+            if (PracticeButton.IsClicked) {
+                ScreensManager.SwitchScreen("RCPracticeSetup");
+            }
+            if (PlayButton.IsClicked) {
+                if (!SettingsManager.InstructionsShown) {
+                    DialogsManager.ShowDialog(
+                        null,
+                        new MessageDialog(
+                            "PRACTICE",
+                            "Do you want a quick practice against the AI first?",
+                            "YES",
+                            "NO",
+                            delegate(MessageDialogButton b) {
+                                if (b == MessageDialogButton.Button1) {
+                                    ScreensManager.SwitchScreen("RCPracticeSetup");
+                                }
+                                else {
+                                    ScreensManager.SwitchScreen("RCGameList");
+                                }
+                            }
+                        )
+                    );
+                }
+                else {
+                    ScreensManager.SwitchScreen("RCGameList");
+                }
+            }
+            if (SettingsButton.IsClicked) {
+                ScreensManager.SwitchScreen("RCSettings");
+            }
+            if (MoreGamesButton.IsClicked) {
+                ScreensManager.SwitchScreen("RCCredits");
+            }
+            if (Input.Back
+                || SCEntryButton.IsClicked) {
+                ScreensManager.SwitchScreen("MainMenu");
+            }
+        }
+    }
+}
