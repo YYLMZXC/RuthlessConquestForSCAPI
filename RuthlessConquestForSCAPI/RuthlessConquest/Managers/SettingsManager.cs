@@ -102,7 +102,7 @@ namespace RuthlessConquest {
             LoadSettings();
             MinimumHoldDuration = 0.3f;
             MinimumDragDistance = 15f;
-            Window.Deactivated += delegate { SaveSettings(); };
+            Window.Deactivated += SaveSettings;
         }
 
         public static void LoadSettings() {

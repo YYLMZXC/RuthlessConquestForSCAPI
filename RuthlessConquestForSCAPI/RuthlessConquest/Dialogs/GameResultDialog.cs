@@ -6,12 +6,10 @@ using Game;
 namespace RuthlessConquest {
     public class GameResultDialog : Dialog {
         public LabelWidget LargeLabelWidget;
-
         public LabelWidget SmallLabelWidget;
-
         public BevelledButtonWidget Button1Widget;
-
         public BevelledButtonWidget Button2Widget;
+        public const string fName = "RCGameResultDialog";
 
         public GameResultDialog(HumanPlayer player) {
             HorizontalAlignment = WidgetAlignment.Center;
@@ -51,36 +49,36 @@ namespace RuthlessConquest {
             Children.Add(obj);
             switch (player.Status) {
                 case FactionStatus.WonEliminatedOthers:
-                    LargeLabelWidget.Text = "VICTORY!";
-                    SmallLabelWidget.Text = "You have crushed all your enemies.";
-                    Button1Widget.Text = "FABULOUS";
+                    LargeLabelWidget.Text = LanguageControl.Get(fName, "1");
+                    SmallLabelWidget.Text = LanguageControl.Get(fName, "2");
+                    Button1Widget.Text = LanguageControl.Get(fName, "3");
                     Button2Widget.IsVisible = false;
                     AudioManager.PlaySound(Sounds.Victory, false);
                     break;
                 case FactionStatus.Won:
-                    LargeLabelWidget.Text = "VICTORY!";
-                    SmallLabelWidget.Text = "You have captured all special planets.";
-                    Button1Widget.Text = "NEAT";
+                    LargeLabelWidget.Text = LanguageControl.Get(fName, "1");
+                    SmallLabelWidget.Text = LanguageControl.Get(fName, "4");
+                    Button1Widget.Text = LanguageControl.Get(fName, "5");
                     Button2Widget.IsVisible = false;
                     AudioManager.PlaySound(Sounds.Victory, false);
                     break;
                 case FactionStatus.Lost: {
-                    LargeLabelWidget.Text = "DEFEAT!";
+                    LargeLabelWidget.Text = LanguageControl.Get(fName, "6");
                     Player player2 = player.Game.PlayersModule.Players.FirstOrDefault(p => p.Status == FactionStatus.Won);
                     if (player2 != null) {
-                        SmallLabelWidget.Text = player2.Name + " has managed to capture all special planets.";
+                        SmallLabelWidget.Text = string.Format(LanguageControl.Get(fName, "7"), player2.Name);
                         SmallLabelWidget.Color = Player.GetColor(player2.Faction);
                     }
-                    Button1Widget.Text = "WHAT?!";
+                    Button1Widget.Text = LanguageControl.Get(fName, "8");
                     Button2Widget.IsVisible = false;
                     AudioManager.PlaySound(Sounds.Defeat, false);
                     break;
                 }
                 case FactionStatus.LostEliminated:
-                    LargeLabelWidget.Text = "DEFEAT!";
-                    SmallLabelWidget.Text = "Your empire has crumbled to dust.";
-                    Button1Widget.Text = "LEAVE";
-                    Button2Widget.Text = "SPECTATE";
+                    LargeLabelWidget.Text = LanguageControl.Get(fName, "6");
+                    SmallLabelWidget.Text = LanguageControl.Get(fName, "9");
+                    Button1Widget.Text = LanguageControl.Get(fName, "10");
+                    Button2Widget.Text = LanguageControl.Get(fName, "11");
                     AudioManager.PlaySound(Sounds.Defeat, false);
                     break;
             }

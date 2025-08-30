@@ -155,7 +155,7 @@ namespace RuthlessConquest {
                                 }
                                 string text2 = ValidatePlayerName(s);
                                 if (text2 != null) {
-                                    DialogsManager.ShowDialog(parentWidget, new MessageDialog("INVALID NAME", text2, "OK", null, null));
+                                    DialogsManager.ShowDialog(parentWidget, new MessageDialog("INVALID NAME", text2, LanguageControl.Ok, null, null));
                                 }
                                 else {
                                     SettingsManager.PlayerName = s;

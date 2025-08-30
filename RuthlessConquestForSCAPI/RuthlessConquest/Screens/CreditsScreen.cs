@@ -5,14 +5,11 @@ using Game;
 namespace RuthlessConquest {
     public class CreditsScreen : Screen {
         public ButtonWidget OkButton;
-
         public RectangleWidget[] Rectangles = new RectangleWidget[7];
-
         public ClickableWidget ClickableWidget1;
-
         public ClickableWidget ClickableWidget2;
-
         public ClickableWidget ClickableWidget3;
+        public const string fName = "RCCreditsScreen";
 
         public CreditsScreen() {
             Widget[] obj = [new BackgroundWidget(), new BoidsWidget(), new InterlaceWidget(), null];
@@ -22,7 +19,7 @@ namespace RuthlessConquest {
                 Children = {
                     new CanvasWidget { Size = new Vector2(0f, 10f) },
                     new LabelWidget {
-                        Text = "RUTHLESS CONQUEST",
+                        Text = LanguageControl.Get(fName, "1"),
                         FontScale = 1.5f,
                         FontSpacing = new Vector2(1f, 0f),
                         Color = Colors.High,
@@ -30,7 +27,7 @@ namespace RuthlessConquest {
                     },
                     new CanvasWidget { Size = new Vector2(0f, 0f) },
                     new StackPanelWidget {
-                        Children = { new LabelWidget { Text = "A GAME BY CANDYRUFUSGAMES", FontScale = 0.75f } },
+                        Children = { new LabelWidget { Text = LanguageControl.Get(fName, "2"), FontScale = 0.75f } },
                         HorizontalAlignment = WidgetAlignment.Center
                     },
                     new CanvasWidget { Size = new Vector2(0f, float.PositiveInfinity) }
@@ -56,7 +53,7 @@ namespace RuthlessConquest {
                         },
                         new CanvasWidget { Size = new Vector2(0f, 15f) },
                         new LabelWidget {
-                            Text = "SURVIVALCRAFT\n(free demo)",
+                            Text = LanguageControl.Get(fName, "3"),
                             Color = Colors.ForeDim,
                             FontScale = 0.75f,
                             TextAnchor = TextAnchor.Center,
@@ -85,7 +82,7 @@ namespace RuthlessConquest {
                         },
                         new CanvasWidget { Size = new Vector2(0f, 15f) },
                         new LabelWidget {
-                            Text = "SURVIVALCRAFT 2\n",
+                            Text = LanguageControl.Get(fName, "4"),
                             Color = Colors.ForeDim,
                             FontScale = 0.75f,
                             TextAnchor = TextAnchor.Center,
@@ -114,7 +111,7 @@ namespace RuthlessConquest {
                         },
                         new CanvasWidget { Size = new Vector2(0f, 15f) },
                         new LabelWidget {
-                            Text = "BUGS ATTACK\n",
+                            Text = LanguageControl.Get(fName, "5"),
                             Color = Colors.ForeDim,
                             FontScale = 0.75f,
                             TextAnchor = TextAnchor.Center,
@@ -130,12 +127,16 @@ namespace RuthlessConquest {
                 new StackPanelWidget {
                     HorizontalAlignment = WidgetAlignment.Center,
                     Children = {
-                        new LinkWidget { Text = "GET SUPPORT OR CONTACT US", FontScale = 0.75f, Color = Colors.High, Url = "kaalus.wordpress.com" }
+                        new LinkWidget {
+                            Text = LanguageControl.Get(fName, "6"), FontScale = 0.75f, Color = Colors.High, Url = "kaalus.wordpress.com"
+                        }
                     }
                 }
             );
             panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, float.PositiveInfinity) });
-            OkButton = new BevelledButtonWidget { Text = "OK", Size = new Vector2(200f, 60f), HorizontalAlignment = WidgetAlignment.Center };
+            OkButton = new BevelledButtonWidget {
+                Text = LanguageControl.Ok, Size = new Vector2(200f, 60f), HorizontalAlignment = WidgetAlignment.Center
+            };
             panel1.Children.Add(OkButton);
             panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, 5f) });
             obj[3] = panel1;
@@ -151,14 +152,43 @@ namespace RuthlessConquest {
                         * Matrix.CreateTranslation(new Vector3(Rectangles[i].ActualSize / 2f, 0f));
                 }
             }
-            if (ClickableWidget1 != null) {
-                _ = ClickableWidget1.IsClicked;
+            if (ClickableWidget1 != null
+                && ClickableWidget1.IsClicked) {
+                switch (VersionsManager.Platform) {
+                    case Platform.Ios: WebBrowserManager.LaunchBrowser("https://apps.apple.com/us/app/survivalcraft-day-one/id1068326506"); break;
+                    case Platform.Amazon: WebBrowserManager.LaunchBrowser("https://www.amazon.com/dp/B009ZXT4BY"); break;
+                    default:
+                        WebBrowserManager.LaunchBrowser("https://play.google.com/store/apps/details?id=com.candyrufusgames.survivalcrafttrial");
+                        break;
+                }
             }
-            if (ClickableWidget2 != null) {
-                _ = ClickableWidget2.IsClicked;
+            if (ClickableWidget2 != null
+                && ClickableWidget2.IsClicked) {
+                switch (VersionsManager.Platform) {
+                    case Platform.Desktop:
+                    case Platform.Windows81:
+                    case Platform.WindowsPhone81:
+                    case Platform.Steam: WebBrowserManager.LaunchBrowser("https://www.microsoft.com/p/survivalcraft-2/9phc48p58nb2"); break;
+                    case Platform.Android:
+                        WebBrowserManager.LaunchBrowser("https://play.google.com/store/apps/details?id=com.candyrufusgames.survivalcraft2"); break;
+                    case Platform.Ios: WebBrowserManager.LaunchBrowser("https://apps.apple.com/us/app/survivalcraft-2/id1185580782"); break;
+                    case Platform.Amazon:
+                        WebBrowserManager.LaunchBrowser("http://www.amazon.com/gp/mas/dl/android?p=com.candyrufusgames.survivalcraft2a"); break;
+                }
             }
-            if (ClickableWidget3 != null) {
-                _ = ClickableWidget3.IsClicked;
+            if (ClickableWidget3 != null
+                && ClickableWidget3.IsClicked) {
+                switch (VersionsManager.Platform) {
+                    case Platform.Desktop:
+                    case Platform.Windows81:
+                    case Platform.WindowsPhone81:
+                    case Platform.Steam: WebBrowserManager.LaunchBrowser("https://www.microsoft.com/store/apps/9pnpzkcmvhlf"); break;
+                    case Platform.Android:
+                        WebBrowserManager.LaunchBrowser("https://play.google.com/store/apps/details?id=com.candyrufusgames.bugs"); break;
+                    case Platform.Ios: WebBrowserManager.LaunchBrowser("https://itunes.apple.com/app/bugs/id1190979375"); break;
+                    case Platform.Amazon:
+                        WebBrowserManager.LaunchBrowser("https://www.amazon.com/gp/mas/dl/android?p=com.candyrufusgames.bugs"); break;
+                }
             }
             if (OkButton.IsClicked) {
                 ScreensManager.SwitchScreen("RCMainMenu");

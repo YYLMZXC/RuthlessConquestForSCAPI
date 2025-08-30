@@ -5,21 +5,16 @@ using Game;
 
 namespace RuthlessConquest {
     public class MainMenuScreen : Screen {
-        public string VersionString = string.Empty;
-
+        //public string VersionString = string.Empty;
         public RectangleWidget LogoWidget;
 
         //public MotdWidget MotdWidget;
-
         public ButtonWidget PracticeButton;
-
         public ButtonWidget PlayButton;
-
         public ButtonWidget SettingsButton;
-
         public ButtonWidget MoreGamesButton;
-
         public BevelledButtonWidget SCEntryButton;
+        public const string fName = "RCMainMenuScreen";
 
         public MainMenuScreen() {
             Widget[] root = [new BackgroundWidget(), new BoidsWidget(), new InterlaceWidget(), null];
@@ -44,18 +39,18 @@ namespace RuthlessConquest {
             //obj2.Children.Add(MotdWidget);
             panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, float.PositiveInfinity) });
             StackPanelWidget panel2 = new() { HorizontalAlignment = WidgetAlignment.Center };
-            PracticeButton = new BevelledButtonWidget { Text = "PRACTICE", Size = new Vector2(300f, 60f) };
+            PracticeButton = new BevelledButtonWidget { Text = LanguageControl.Get(fName, "1"), Size = new Vector2(300f, 60f) };
             panel2.Children.Add(PracticeButton);
             panel2.Children.Add(new CanvasWidget { Size = new Vector2(8f, 0f) });
-            PlayButton = new BevelledButtonWidget { Text = "MULTIPLAYER", Size = new Vector2(300f, 60f) };
+            PlayButton = new BevelledButtonWidget { Text = LanguageControl.Get(fName, "2"), Size = new Vector2(300f, 60f) };
             panel2.Children.Add(PlayButton);
             panel1.Children.Add(panel2);
             panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, 5f) });
             StackPanelWidget panel3 = new() { HorizontalAlignment = WidgetAlignment.Center };
-            SettingsButton = new BevelledButtonWidget { Text = "SETTINGS", Size = new Vector2(300f, 60f) };
+            SettingsButton = new BevelledButtonWidget { Text = LanguageControl.Get(fName, "3"), Size = new Vector2(300f, 60f) };
             panel3.Children.Add(SettingsButton);
             panel3.Children.Add(new CanvasWidget { Size = new Vector2(8f, 0f) });
-            MoreGamesButton = new BevelledButtonWidget { Text = "MORE GAMES...", Size = new Vector2(300f, 60f) };
+            MoreGamesButton = new BevelledButtonWidget { Text = LanguageControl.Get(fName, "4"), Size = new Vector2(300f, 60f) };
             panel3.Children.Add(MoreGamesButton);
             panel1.Children.Add(panel3);
             panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, float.PositiveInfinity) });
@@ -63,15 +58,15 @@ namespace RuthlessConquest {
                 new StackPanelWidget {
                     HorizontalAlignment = WidgetAlignment.Center,
                     Children = {
-                        new LabelWidget { Text = "Copyright 2018-2022  ", FontScale = 0.75f },
+                        new LabelWidget { Text = LanguageControl.Get(fName, "5"), FontScale = 0.75f },
                         new LinkWidget {
-                            Text = "Candy Rufus Games",
+                            Text = LanguageControl.Get(fName, "6"),
                             Url = "https://kaalus.wordpress.com",
                             IsEnabled = false,
                             Color = Colors.High,
                             FontScale = 0.75f
                         },
-                        new LabelWidget { Text = "  Version " + VersionsManager.Version, FontScale = 0.75f }
+                        new LabelWidget { Text = LanguageControl.Get(fName, "7") + VersionsManager.Version, FontScale = 0.75f }
                     }
                 }
             );
@@ -122,10 +117,10 @@ namespace RuthlessConquest {
                     DialogsManager.ShowDialog(
                         null,
                         new MessageDialog(
-                            "PRACTICE",
-                            "Do you want a quick practice against the AI first?",
-                            "YES",
-                            "NO",
+                            LanguageControl.Get(fName, "1"),
+                            LanguageControl.Get(fName, "8"),
+                            LanguageControl.Yes,
+                            LanguageControl.No,
                             delegate(MessageDialogButton b) {
                                 if (b == MessageDialogButton.Button1) {
                                     ScreensManager.SwitchScreen("RCPracticeSetup");

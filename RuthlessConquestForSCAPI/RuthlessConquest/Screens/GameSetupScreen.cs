@@ -63,34 +63,21 @@ namespace RuthlessConquest {
         ];
 
         public ButtonWidget GameTypeButton;
-
         public SliderWidget PlayersCountSlider;
-
         public SliderWidget PlanetsCountSlider;
-
         public SliderWidget SpecialPlanetsCountSlider;
-
         public SliderWidget NeutralsPopulationSlider;
-
         public SliderWidget SpecialEventsSlider;
-
         public BevelledButtonWidget AILevelButton;
-
         public BevelledButtonWidget ShipRangeButton;
-
         public BevelledButtonWidget WorldSeedButton;
-
         public ButtonWidget PlayButton;
-
         public ButtonWidget BackButton;
-
         public GameType publicGameType;
-
         public PlayerType AILevel = PlayerType.EasyAI;
-
         public ShipRange ShipRange = ShipRange.Short;
-
         public string WorldSeed = string.Empty;
+        public const string fName = "RCGameSetupScreen";
 
         public GameSetupScreen() {
             Widget[] obj = [new BackgroundWidget(), new BoidsWidget(), new InterlaceWidget(), null];
@@ -103,7 +90,10 @@ namespace RuthlessConquest {
                         Size = new Vector2(float.PositiveInfinity, -1f),
                         Children = {
                             new LabelWidget {
-                                Text = "Set game options:", FontScale = 0.75f, Color = Colors.Fore, HorizontalAlignment = WidgetAlignment.Center
+                                Text = LanguageControl.Get(fName, "1"),
+                                FontScale = 0.75f,
+                                Color = Colors.Fore,
+                                HorizontalAlignment = WidgetAlignment.Center
                             }
                         }
                     },
@@ -119,7 +109,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "GAME TYPE",
+                        Text = LanguageControl.Get(fName, "2"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -138,7 +128,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "AI LEVEL",
+                        Text = LanguageControl.Get(PracticeSetupScreen.fName, "2"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -157,7 +147,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "SHIP RANGE",
+                        Text = LanguageControl.Get(PracticeSetupScreen.fName, "3"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -176,7 +166,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "WORLD SEED",
+                        Text = LanguageControl.Get(PracticeSetupScreen.fName, "4"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -195,7 +185,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "PLAYERS",
+                        Text = LanguageControl.Get(PracticeSetupScreen.fName, "5"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -209,7 +199,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "SPECIAL EVENTS FREQ",
+                        Text = LanguageControl.Get(PracticeSetupScreen.fName, "6"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -225,7 +215,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "PLANETS",
+                        Text = LanguageControl.Get(PracticeSetupScreen.fName, "7"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -239,7 +229,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "SPECIAL PLANETS",
+                        Text = LanguageControl.Get(PracticeSetupScreen.fName, "8"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -253,7 +243,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "PLANET POPULATION",
+                        Text = LanguageControl.Get(PracticeSetupScreen.fName, "9"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -270,10 +260,12 @@ namespace RuthlessConquest {
             panel1.Children.Add(obj3);
             panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, 20f) });
             StackPanelWidget obj24 = new() { Direction = LayoutDirection.Horizontal, HorizontalAlignment = WidgetAlignment.Center };
-            PlayButton = new BevelledButtonWidget { Text = "START GAME", Size = new Vector2(300f, 60f), Margin = new Vector2(20f, 0f) };
+            PlayButton = new BevelledButtonWidget {
+                Text = LanguageControl.Get(PracticeSetupScreen.fName, "10"), Size = new Vector2(300f, 60f), Margin = new Vector2(20f, 0f)
+            };
             obj24.Children.Add(PlayButton);
             BackButton = new BevelledButtonWidget {
-                Text = "BACK", Size = new Vector2(200f, 60f), Margin = new Vector2(20f, 0f), Sound = "RCSounds/Click2"
+                Text = LanguageControl.Back, Size = new Vector2(200f, 60f), Margin = new Vector2(20f, 0f), Sound = "RCSounds/Click2"
             };
             obj24.Children.Add(BackButton);
             panel1.Children.Add(obj24);
@@ -301,7 +293,7 @@ namespace RuthlessConquest {
                 DialogsManager.ShowDialog(
                     this,
                     new ListSelectionDialog(
-                        "Select game type",
+                        LanguageControl.Get(fName, "3"),
                         Enum.GetValues(typeof(GameType)),
                         128f,
                         o => new GameTypeWidget((GameType)o),
@@ -320,7 +312,7 @@ namespace RuthlessConquest {
                 DialogsManager.ShowDialog(
                     this,
                     new ListSelectionDialog(
-                        "Select AI Level",
+                        LanguageControl.Get(PracticeSetupScreen.fName, "11"),
                         items,
                         56f,
                         o => Player.GetPlayerTypeName((PlayerType)o).ToUpper(),
@@ -337,7 +329,7 @@ namespace RuthlessConquest {
                 DialogsManager.ShowDialog(
                     this,
                     new ListSelectionDialog(
-                        "Select Ship Range",
+                        LanguageControl.Get(PracticeSetupScreen.fName, "12"),
                         values,
                         56f,
                         o => Ship.GetShipRangeName((ShipRange)o).ToUpper(),
@@ -353,7 +345,7 @@ namespace RuthlessConquest {
                 DialogsManager.ShowDialog(
                     null,
                     new TextBoxDialog(
-                        "World Seed (leave blank for random)",
+                        LanguageControl.Get(PracticeSetupScreen.fName, "13"),
                         WorldSeed,
                         12,
                         delegate(string s) {
@@ -398,7 +390,7 @@ namespace RuthlessConquest {
             GameTypeButton.Text = GetGameTypeName(publicGameType);
             AILevelButton.Text = Player.GetPlayerTypeName(AILevel).ToUpper();
             ShipRangeButton.Text = Ship.GetShipRangeName(ShipRange).ToUpper();
-            WorldSeedButton.Text = string.IsNullOrEmpty(WorldSeed) ? "<random>" : WorldSeed;
+            WorldSeedButton.Text = string.IsNullOrEmpty(WorldSeed) ? LanguageControl.Get(PracticeSetupScreen.fName, "14") : WorldSeed;
             PlayersCountSlider.Text = PlayersCountSlider.Value.ToString(CultureInfo.InvariantCulture);
             PlanetsCountSlider.Text = PlanetsCountSlider.Value.ToString(CultureInfo.InvariantCulture);
             SpecialPlanetsCountSlider.Text = SpecialPlanetsCountSlider.Value.ToString(CultureInfo.InvariantCulture);
@@ -406,18 +398,8 @@ namespace RuthlessConquest {
             SpecialEventsSlider.Text = SpecialEventsFrequency[(int)SpecialEventsSlider.Value] + "%";
         }
 
-        public static string GetGameTypeName(GameType gameType) {
-            if (gameType == GameType.Local) {
-                return "WIFI / LAN";
-            }
-            return "INTERNET";
-        }
+        public static string GetGameTypeName(GameType gameType) => LanguageControl.Get(fName, gameType == GameType.Local ? "4" : "5");
 
-        public static string GetGameTypeDescription(GameType gameType) {
-            if (gameType == GameType.Local) {
-                return "Only players on your local network / WIFI will be able to connect to your game";
-            }
-            return "Players on the entire internet will be able to connect to your game";
-        }
+        public static string GetGameTypeDescription(GameType gameType) => LanguageControl.Get(fName, gameType == GameType.Local ? "6" : "7");
     }
 }

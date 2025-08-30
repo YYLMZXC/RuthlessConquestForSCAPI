@@ -6,19 +6,13 @@ using Game;
 namespace RuthlessConquest {
     public class WaitingForPlayersDialog : Dialog {
         public static RenderTarget2D GameImageTexture;
-
         public Client Client;
-
+        public const string fName = "RCWaitingForPlayersDialog";
         public DynamicArray<Player> Players = new();
-
         public RectangleWidget GameImageRectangle;
-
         public StackPanelWidget PlayersPanelWidget;
-
         public ButtonWidget StartButtonWidget;
-
         public ButtonWidget CancelButtonWidget;
-
         public ButtonWidget DisconnectButtonWidget;
 
         public WaitingForPlayersDialog(Client client) {
@@ -36,7 +30,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(10f, 10f),
                 Children = {
                     new CanvasWidget { Size = new Vector2(0f, 5f) },
-                    new LabelWidget { Text = "WAITING FOR PLAYERS TO JOIN", HorizontalAlignment = WidgetAlignment.Center },
+                    new LabelWidget { Text = LanguageControl.Get(fName, "1"), HorizontalAlignment = WidgetAlignment.Center },
                     new CanvasWidget { Size = new Vector2(0f, float.PositiveInfinity) }
                 }
             };
@@ -45,7 +39,12 @@ namespace RuthlessConquest {
                 Direction = LayoutDirection.Vertical,
                 VerticalAlignment = WidgetAlignment.Center,
                 Children = {
-                    new LabelWidget { Text = "WORLD", FontScale = 0.75f, Color = Colors.ForeDim, HorizontalAlignment = WidgetAlignment.Center },
+                    new LabelWidget {
+                        Text = LanguageControl.Get(fName, "2"),
+                        FontScale = 0.75f,
+                        Color = Colors.ForeDim,
+                        HorizontalAlignment = WidgetAlignment.Center
+                    },
                     new CanvasWidget { Size = new Vector2(0f, 8f) }
                 }
             };
@@ -62,15 +61,15 @@ namespace RuthlessConquest {
             panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, float.PositiveInfinity) });
             StackPanelWidget panel4 = new() { Direction = LayoutDirection.Horizontal, HorizontalAlignment = WidgetAlignment.Center };
             StartButtonWidget = new BevelledButtonWidget {
-                Text = "START NOW", Size = new Vector2(250f, 60f), Sound = "RCSounds/Click2", Margin = new Vector2(30f, 0f)
+                Text = LanguageControl.Get(fName, "3"), Size = new Vector2(250f, 60f), Sound = "RCSounds/Click2", Margin = new Vector2(30f, 0f)
             };
             panel4.Children.Add(StartButtonWidget);
             CancelButtonWidget = new BevelledButtonWidget {
-                Text = "CANCEL", Size = new Vector2(200f, 60f), Sound = "RCSounds/Click2", Margin = new Vector2(30f, 0f)
+                Text = LanguageControl.Cancel, Size = new Vector2(200f, 60f), Sound = "RCSounds/Click2", Margin = new Vector2(30f, 0f)
             };
             panel4.Children.Add(CancelButtonWidget);
             DisconnectButtonWidget = new BevelledButtonWidget {
-                Text = "DISCONNECT", Size = new Vector2(250f, 60f), Sound = "RCSounds/Click2", Margin = new Vector2(30f, 0f)
+                Text = LanguageControl.Get(fName, "4"), Size = new Vector2(250f, 60f), Sound = "RCSounds/Click2", Margin = new Vector2(30f, 0f)
             };
             panel4.Children.Add(DisconnectButtonWidget);
             panel1.Children.Add(panel4);
@@ -111,6 +110,8 @@ namespace RuthlessConquest {
             if (DisconnectButtonWidget.IsClicked) {
                 Client.DisconnectFromGame();
                 DisconnectButtonWidget.IsEnabled = false;
+                DialogsManager.HideDialog(this);
+                ScreensManager.SwitchScreen("RCMainMenu");
             }
             if (Client.Game.PlayersModule.Players.SequenceEqual(Players)) {
                 return;
@@ -120,11 +121,11 @@ namespace RuthlessConquest {
                 string text;
                 Color color;
                 if (item is HumanPlayer) {
-                    text = item.IsControllingPlayer ? item.Name + " (YOU)" : item.Name;
+                    text = item.IsControllingPlayer ? string.Format(LanguageControl.Get(fName, "5"), item.Name) : item.Name;
                     color = Player.GetColor(item.Faction);
                 }
                 else {
-                    text = "EMPTY SLOT - " + item.Name;
+                    text = string.Format(LanguageControl.Get(fName, "6"), item.Name);
                     color = Colors.ForeDim;
                 }
                 PlayersPanelWidget.Children.Add(

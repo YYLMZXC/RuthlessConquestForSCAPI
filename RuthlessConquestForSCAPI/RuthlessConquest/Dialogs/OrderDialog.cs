@@ -6,17 +6,14 @@ using Game;
 
 namespace RuthlessConquest {
     public class OrderDialog : ListSelectionDialog {
+        public const string fName = "RCOrderDialog";
+
         public class OrderWidget : StackPanelWidget {
             public HumanPlayer Player { get; }
-
             public Planet TargetPlanet { get; }
-
             public IEnumerable<Planet> SelectedPlanets { get; }
-
             public int OrderIndex { get; }
-
             public LabelWidget Label1 { get; }
-
             public LabelWidget Label2 { get; }
 
             public OrderWidget(HumanPlayer player, Planet targetPlanet, IEnumerable<Planet> selectedPlanets, int orderIndex) {
@@ -33,27 +30,30 @@ namespace RuthlessConquest {
             }
 
             public override void MeasureOverride(Vector2 parentAvailableSize) {
-                IEnumerable<Planet> source = SelectedPlanets.Where(p => p != TargetPlanet);
-                if (OrderIndex == 0) {
-                    Label1.Text = "SEND ALL";
-                    Label2.Text = $"{source.Sum(p => p.ShipsCount)} ships";
-                }
-                else if (OrderIndex == 1) {
-                    Label1.Text = "SEND 20%";
-                    Label2.Text = $"{MathUtils.Ceiling(source.Sum(p => p.ShipsCount) * 0.2f)} ships";
-                }
-                else if (OrderIndex == 2) {
-                    Label1.Text = "CONTINUOUS";
-                    Label2.Text = "Sends ships as they are produced";
-                }
-                else if (OrderIndex == 3) {
-                    Label1.Text = "GIFT SHIPS...";
-                    Label2.Text = "Gift ships to another player";
-                }
-                else if (OrderIndex == 4) {
-                    Label1.Text = TargetPlanet.Satellites.Count() == 0 ? "LAUNCH 1st SATELLITE" : "LAUNCH 2nd SATELLITE";
-                    Label1.Color = TargetPlanet.CanLaunchSatellite(false) ? Colors.Fore : Colors.ForeDisabled;
-                    Label2.Text = $"Costs {TargetPlanet.GetSatelliteCost()} ships";
+                string format = LanguageControl.Get(fName, "2");
+                int sum = SelectedPlanets.Where(p => p != TargetPlanet).Sum(p => p.ShipsCount);
+                switch (OrderIndex) {
+                    case 0:
+                        Label1.Text = LanguageControl.Get(fName, "1");
+                        Label2.Text = string.Format(format, sum);
+                        break;
+                    case 1:
+                        Label1.Text = LanguageControl.Get(fName, "3");
+                        Label2.Text = string.Format(format, sum / 5);
+                        break;
+                    case 2:
+                        Label1.Text = LanguageControl.Get(fName, "4");
+                        Label2.Text = LanguageControl.Get(fName, "5");
+                        break;
+                    case 3:
+                        Label1.Text = LanguageControl.Get(fName, "6");
+                        Label2.Text = LanguageControl.Get(fName, "7");
+                        break;
+                    case 4:
+                        Label1.Text = LanguageControl.Get(fName, TargetPlanet.Satellites.Any() ? "9" : "8");
+                        Label1.Color = TargetPlanet.CanLaunchSatellite(false) ? Colors.Fore : Colors.ForeDisabled;
+                        Label2.Text = string.Format(LanguageControl.Get(fName, "10"), TargetPlanet.GetSatelliteCost());
+                        break;
                 }
                 base.MeasureOverride(parentAvailableSize);
             }
@@ -64,7 +64,7 @@ namespace RuthlessConquest {
         public Planet TargetPlanet;
 
         public OrderDialog(HumanPlayer player, Planet targetPlanet, IEnumerable<Planet> selectedPlanets) : base(
-            "Issue Order",
+            LanguageControl.Get(fName, "11"),
             CreateItems(player, targetPlanet, selectedPlanets),
             68f,
             o => new OrderWidget(player, targetPlanet, selectedPlanets, (int)o),
@@ -90,7 +90,11 @@ namespace RuthlessConquest {
                                 orderDialog.Player.IssueLaunchSatelliteOrder(targetPlanet);
                             }
                             else {
-                                player.Game.Screen.MessagesListWidget.AddMessage("Cannot launch satellite", Planet.GetColor(player.Faction), true);
+                                player.Game.Screen.MessagesListWidget.AddMessage(
+                                    LanguageControl.Get(fName, "12"),
+                                    Planet.GetColor(player.Faction),
+                                    true
+                                );
                             }
                             break;
                     }

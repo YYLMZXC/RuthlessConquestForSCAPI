@@ -8,18 +8,13 @@ using Game;
 namespace RuthlessConquest {
     public class GameListScreen : Screen {
         public bool UpgradeDialogShown;
-
         public Dictionary<GameDescription, Texture2D> GameImageTexturesCache = new();
-
         public ListPanelWidget GamesList;
-
         public ButtonWidget JoinButton;
-
         public ButtonWidget SpectateButton;
-
         public ButtonWidget CreateButton;
-
         public ButtonWidget BackButton;
+        public const string fName = "RCGameListScreen";
 
         public GameListScreen() {
             IsDrawRequired = true;
@@ -33,7 +28,10 @@ namespace RuthlessConquest {
                         Size = new Vector2(float.PositiveInfinity, -1f),
                         Children = {
                             new LabelWidget {
-                                Text = "Searching for games...", FontScale = 0.75f, Color = Colors.Fore, HorizontalAlignment = WidgetAlignment.Center
+                                Text = LanguageControl.Get(fName, "1"),
+                                FontScale = 0.75f,
+                                Color = Colors.Fore,
+                                HorizontalAlignment = WidgetAlignment.Center
                             },
                             new BusyBarWidget {
                                 HorizontalAlignment = WidgetAlignment.Far, VerticalAlignment = WidgetAlignment.Center, LitBarColor = Colors.High
@@ -51,14 +49,20 @@ namespace RuthlessConquest {
             panel1.Children.Add(obj3);
             panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, 20f) });
             StackPanelWidget panel2 = new() { Direction = LayoutDirection.Horizontal, HorizontalAlignment = WidgetAlignment.Center };
-            JoinButton = new BevelledButtonWidget { Text = "JOIN GAME", Size = new Vector2(240f, 60f), Margin = new Vector2(20f, 0f) };
+            JoinButton = new BevelledButtonWidget {
+                Text = LanguageControl.Get(fName, "2"), Size = new Vector2(240f, 60f), Margin = new Vector2(20f, 0f)
+            };
             panel2.Children.Add(JoinButton);
-            SpectateButton = new BevelledButtonWidget { Text = "SPECTATE", Size = new Vector2(200f, 60f), Margin = new Vector2(20f, 0f) };
+            SpectateButton = new BevelledButtonWidget {
+                Text = LanguageControl.Get(fName, "3"), Size = new Vector2(200f, 60f), Margin = new Vector2(20f, 0f)
+            };
             panel2.Children.Add(SpectateButton);
-            CreateButton = new BevelledButtonWidget { Text = "CREATE GAME", Size = new Vector2(280f, 60f), Margin = new Vector2(20f, 0f) };
+            CreateButton = new BevelledButtonWidget {
+                Text = LanguageControl.Get(fName, "4"), Size = new Vector2(280f, 60f), Margin = new Vector2(20f, 0f)
+            };
             panel2.Children.Add(CreateButton);
             BackButton = new BevelledButtonWidget {
-                Text = "BACK", Size = new Vector2(200f, 60f), Margin = new Vector2(20f, 0f), Sound = "RCSounds/Click2"
+                Text = LanguageControl.Back, Size = new Vector2(200f, 60f), Margin = new Vector2(20f, 0f), Sound = "RCSounds/Click2"
             };
             panel2.Children.Add(BackButton);
             panel1.Children.Add(panel2);
@@ -72,27 +76,34 @@ namespace RuthlessConquest {
                 string text2;
                 string text3;
                 if (gameDescription.ServerDescription.IsLocal) {
-                    text = "WIFI / LAN GAME";
-                    text2 = " by " + gameDescription.CreationParameters.CreatingPlayerName;
-                    text3 = "@ " + ShortenAddress(gameDescription.ServerDescription.Address.Address);
+                    text = LanguageControl.Get(fName, "5");
+                    text2 = string.Format(LanguageControl.Get(fName, "6"), gameDescription.CreationParameters.CreatingPlayerName);
+                    text3 = string.Format(LanguageControl.Get(fName, "7"), ShortenAddress(gameDescription.ServerDescription.Address.Address));
                 }
                 else {
-                    text = "INTERNET GAME";
-                    text2 = " by " + gameDescription.CreationParameters.CreatingPlayerName;
-                    text3 = "@ " + gameDescription.ServerDescription.Name;
+                    text = LanguageControl.Get(fName, "8");
+                    text2 = string.Format(LanguageControl.Get(fName, "6"), gameDescription.CreationParameters.CreatingPlayerName);
+                    text3 = string.Format(LanguageControl.Get(fName, "7"), gameDescription.ServerDescription.Name);
                 }
-                string text4 = $"{gameDescription.CreationParameters.PlanetsCount} planets";
-                text4 = text4 + " | range " + Ship.GetShipRangeName((ShipRange)gameDescription.CreationParameters.ShipRange).ToLower();
-                text4 = text4 + " | AI " + Player.GetPlayerTypeName(gameDescription.CreationParameters.AILevel).ToLower();
-                text4 += $" | population {gameDescription.CreationParameters.NeutralsPopulationFactor}%";
-                string text5 = $"{gameDescription.HumanPlayersCount}/{gameDescription.CreationParameters.MaxHumanPlayersCount} players";
-                text5 += $" | {gameDescription.SpectatorsCount} spectators";
-                text5 = !(gameDescription.ServerDescription.Ping > 0f) || !(gameDescription.ServerDescription.Ping < 3f)
-                    ? text5 + " | ping unknown"
-                    : text5 + $" | ping {gameDescription.ServerDescription.Ping * 1000f:0}ms";
+                string text4 = string.Format(
+                    LanguageControl.Get(fName, "9"),
+                    gameDescription.CreationParameters.PlanetsCount,
+                    Ship.GetShipRangeName((ShipRange)gameDescription.CreationParameters.ShipRange).ToLower(),
+                    Player.GetPlayerTypeName(gameDescription.CreationParameters.AILevel).ToLower(),
+                    gameDescription.CreationParameters.NeutralsPopulationFactor
+                );
+                string text5 = string.Format(
+                    LanguageControl.Get(fName, "10"),
+                    gameDescription.HumanPlayersCount,
+                    gameDescription.CreationParameters.MaxHumanPlayersCount,
+                    gameDescription.SpectatorsCount,
+                    !(gameDescription.ServerDescription.Ping > 0f) || !(gameDescription.ServerDescription.Ping < 3f)
+                        ? LanguageControl.Get(fName, "11")
+                        : string.Format(LanguageControl.Get(fName, "12"), (gameDescription.ServerDescription.Ping * 1000f).ToString("0"))
+                );
                 if (gameDescription.TicksSinceStart > 0) {
                     int num = (int)(gameDescription.TicksSinceStart * 0.5f);
-                    text5 += $" | started {num / 60:00}:{num % 60:00} ago";
+                    text5 += string.Format(LanguageControl.Get(fName, "13"), $"{num / 60:00}:{num % 60:00}");
                 }
                 if (!GameImageTexturesCache.TryGetValue(gameDescription, out Texture2D value)) {
                     value = gameDescription.GameImage != null
@@ -233,14 +244,14 @@ namespace RuthlessConquest {
                 DialogsManager.ShowDialog(
                     null,
                     new MessageDialog(
-                        "UPDATE REQUIRED",
-                        "You need a newer version of the game to play online (current "
-                        + VersionsManager.Version.ToString(2)
-                        + ", required "
-                        + ServersManager.NewVersionServerDiscovered.Value.ToString(2)
-                        + ").",
-                        "UPDATE",
-                        "CANCEL",
+                        LanguageControl.Get(fName, "14"),
+                        string.Format(
+                            LanguageControl.Get(fName, "15"),
+                            VersionsManager.Version.ToString(2),
+                            ServersManager.NewVersionServerDiscovered.Value.ToString(2)
+                        ),
+                        LanguageControl.Get(fName, "16"),
+                        LanguageControl.Cancel,
                         delegate(MessageDialogButton b) {
                             if (b == MessageDialogButton.Button1) {
                                 MarketplaceManager.ShowMarketplace();
@@ -257,7 +268,7 @@ namespace RuthlessConquest {
         public static string ShortenAddress(IPAddress address) {
             string text = address.ToString();
             if (text.Length > 15) {
-                text = text.Substring(0, 4) + "..." + text.Substring(text.Length - 8, 8);
+                text = $"{text.Substring(0, 4)}...{text.Substring(text.Length - 8, 8)}";
             }
             return text;
         }

@@ -6,13 +6,9 @@ using Game;
 namespace RuthlessConquest {
     public class MessageDialog : Dialog {
         public Action<MessageDialogButton> Handler;
-
         public LabelWidget LargeLabelWidget;
-
         public LabelWidget SmallLabelWidget;
-
         public ButtonWidget Button1Widget;
-
         public ButtonWidget Button2Widget;
 
         public bool AutoHide { get; set; }
@@ -79,7 +75,7 @@ namespace RuthlessConquest {
             Button2Widget.Text = button2Text ?? string.Empty;
             if (!Button1Widget.IsVisible
                 && !Button2Widget.IsVisible) {
-                throw new InvalidOperationException("MessageDialog must have at least one button.");
+                throw new InvalidOperationException(LanguageControl.Get("RCMessageDialog", "1"));
             }
             AutoHide = true;
         }

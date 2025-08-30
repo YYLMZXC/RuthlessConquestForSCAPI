@@ -9,14 +9,11 @@ using Game;
 namespace RuthlessConquest {
     public class HumanPlayer : Player {
         public bool GameResultDialogShown;
-
         public DynamicArray<VisualRoute> VisualRoutes = new();
-
         public DynamicArray<VisualRoute> TmpVisualRoutes = new();
-
         public Vector2? DragStartPosition;
-
         public Vector2? DragEndPosition;
+        public const string fName = "RCHumanPlayer";
 
         public bool BlinkPlanets { get; set; }
 
@@ -30,7 +27,7 @@ namespace RuthlessConquest {
             bool launchSatellite,
             Faction giftToFaction) {
             int num = MathUtils.Min(shipsCount, sourcePlanet.ShipsCount);
-            if ((num > 0 && route.Count() > 0) || launchSatellite) {
+            if ((num > 0 && route.Any()) || launchSatellite) {
                 StepModule.OutgoingOrders.Add(
                     new Order {
                         ShipsCount = num,
@@ -74,10 +71,10 @@ namespace RuthlessConquest {
                 }
             }
             if (flag) {
-                Game.Screen.MessagesListWidget.AddMessage("Continuous order cleared", GetColor(Faction), true);
+                Game.Screen.MessagesListWidget.AddMessage(LanguageControl.Get(fName, "1"), GetColor(Faction), true);
             }
             if (flag3) {
-                Game.Screen.MessagesListWidget.AddMessage("No route found", GetColor(Faction), true);
+                Game.Screen.MessagesListWidget.AddMessage(LanguageControl.Get(fName, "2"), GetColor(Faction), true);
             }
             if (flag2) {
                 DeselectAllPlanets();
@@ -100,7 +97,7 @@ namespace RuthlessConquest {
                 }
             }
             if (flag) {
-                Game.Screen.MessagesListWidget.AddMessage("Ships will be continuously sent", Planet.GetColor(Faction), true);
+                Game.Screen.MessagesListWidget.AddMessage(LanguageControl.Get(fName, "3"), Planet.GetColor(Faction), true);
                 DeselectAllPlanets();
             }
         }
@@ -163,11 +160,11 @@ namespace RuthlessConquest {
                 && playerLabelWidget.IsSatelliteButtonClicked) {
                 Game.StepModule.OutgoingOrders.Add(new Order { EnableDisableSatellites = !AreSatellitesEnabled });
                 if (AreSatellitesEnabled) {
-                    Game.Screen.MessagesListWidget.AddMessage("Satellites disabled", GetColor(Faction), false);
+                    Game.Screen.MessagesListWidget.AddMessage(LanguageControl.Get(fName, "4"), GetColor(Faction), false);
                     AudioManager.PlaySound(Sounds.Shutdown, true, 0.5f);
                 }
                 else {
-                    Game.Screen.MessagesListWidget.AddMessage("Satellites enabled", GetColor(Faction), false);
+                    Game.Screen.MessagesListWidget.AddMessage(LanguageControl.Get(fName, "5"), GetColor(Faction), false);
                     AudioManager.PlaySound(Sounds.Startup, true, 0.5f);
                 }
             }
@@ -225,7 +222,7 @@ namespace RuthlessConquest {
                         AudioManager.PlaySound(Sounds.Deselect, false);
                         if (planet3.ContinuousOrderRoute != null) {
                             planet3.ContinuousOrderRoute = null;
-                            Game.Screen.MessagesListWidget.AddMessage("Continuous order cleared", GetColor(Faction), true);
+                            Game.Screen.MessagesListWidget.AddMessage(LanguageControl.Get(fName, "1"), GetColor(Faction), true);
                         }
                     }
                 }

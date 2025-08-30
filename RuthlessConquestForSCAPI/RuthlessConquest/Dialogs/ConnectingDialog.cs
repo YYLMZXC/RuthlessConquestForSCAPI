@@ -14,18 +14,15 @@ namespace RuthlessConquest {
         }
 
         public Exception Error;
-
         public Server Server;
-
         public Client Client;
-
         public double FirstUpdateTime;
-
         public GameCreationParameters CreationParameters;
+        public const string fName = "RCConnectingDialog";
 
         public ConnectingDialog(GameDescription gameDescription, bool spectate) : base(
-            "CONNECTING",
-            "Waiting for " + gameDescription.ServerDescription.Name + "..."
+            LanguageControl.Get(fName, "1"),
+            string.Format(LanguageControl.Get(fName, "2"), gameDescription.ServerDescription.Name)
         ) {
             try {
                 Client = new Client(false);
@@ -41,14 +38,14 @@ namespace RuthlessConquest {
             try {
                 switch (gameType) {
                     case GameType.InProcess:
-                        LargeMessage = "STARTING GAME";
+                        LargeMessage = LanguageControl.Get(fName, "3");
                         Server = new Server(false, true);
                         Client = new Client(true);
                         Client.CreateGame(Server.Peer.Address, creationParameters);
                         break;
                     case GameType.Local: {
-                        LargeMessage = "CONNECTING";
-                        SmallMessage = "Waiting for local server...";
+                        LargeMessage = LanguageControl.Get(fName, "1");
+                        SmallMessage = LanguageControl.Get(fName, "4");
                         Server = new Server(false, false);
                         Client = new Client(false);
                         IPEndPoint serverAddress = new(Client.Peer.Address.Address, Server.Peer.Address.Port);
@@ -56,10 +53,10 @@ namespace RuthlessConquest {
                         break;
                     }
                     case GameType.Internet:
-                        LargeMessage = "SEARCHING FOR SERVER";
+                        LargeMessage = LanguageControl.Get(fName, "5");
                         CreationParameters = creationParameters;
                         break;
-                    default: throw new InvalidOperationException("Unknown GameType.");
+                    default: throw new InvalidOperationException(LanguageControl.Get(fName, "6"));
                 }
             }
             catch (Exception error) {
@@ -76,11 +73,17 @@ namespace RuthlessConquest {
                 if (Error is SocketException ex) {
                     DialogsManager.ShowDialog(
                         null,
-                        new MessageDialog("NETWORK ERROR", $"Error code: {ex.SocketErrorCode} ({(int)ex.SocketErrorCode}).", "OK", null, null)
+                        new MessageDialog(
+                            LanguageControl.Get(fName, "7"),
+                            string.Format(LanguageControl.Get(fName, "8"), ex.SocketErrorCode, (int)ex.SocketErrorCode),
+                            LanguageControl.Ok,
+                            null,
+                            null
+                        )
                     );
                 }
                 else {
-                    DialogsManager.ShowDialog(null, new MessageDialog("ERROR", Error.Message, "OK", null, null));
+                    DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, Error.Message, LanguageControl.Ok, null, null));
                 }
                 return;
             }
@@ -100,16 +103,19 @@ namespace RuthlessConquest {
                     foreach (Dialog dialog in DialogsManager.Dialogs) {
                         if (dialog is MessageDialog messageDialog) {
                             notFound = false;
-                            messageDialog.LargeLabelWidget.Text = "CANNOT CONNECT";
+                            messageDialog.LargeLabelWidget.Text = LanguageControl.Get(fName, "9");
                             messageDialog.SmallLabelWidget.Text = Client.Error.Message;
-                            messageDialog.Button1Widget.Text = "OK";
+                            messageDialog.Button1Widget.Text = LanguageControl.Ok;
                             messageDialog.Button1Widget.IsVisible = true;
                             messageDialog.Button2Widget.IsVisible = false;
                             messageDialog.Handler = null;
                         }
                     }
                     if (notFound) {
-                        DialogsManager.ShowDialog(null, new MessageDialog("CANNOT CONNECT", Client.Error.Message, "OK", null, null));
+                        DialogsManager.ShowDialog(
+                            null,
+                            new MessageDialog(LanguageControl.Get(fName, "9"), Client.Error.Message, LanguageControl.Ok, null, null)
+                        );
                     }
                     Client.Dispose();
                     Server?.Dispose();
@@ -121,7 +127,7 @@ namespace RuthlessConquest {
                         .First();
                     Client = new Client(false);
                     Client.CreateGame(serverDescription.Address, CreationParameters);
-                    SmallMessage = "Waiting for " + serverDescription.Name + "...";
+                    SmallMessage = string.Format(LanguageControl.Get(fName, "2"), serverDescription.Name);
                 }
             }
             else {
@@ -130,13 +136,7 @@ namespace RuthlessConquest {
                     DialogsManager.HideDialog(this);
                     DialogsManager.ShowDialog(
                         null,
-                        new MessageDialog(
-                            "NO SERVER FOUND",
-                            "No internet server is currently available. You can still create a LAN/WIFI game.",
-                            "OK",
-                            null,
-                            null
-                        )
+                        new MessageDialog(LanguageControl.Get(fName, "10"), LanguageControl.Get(fName, "11"), LanguageControl.Ok, null, null)
                     );
                 }
             }

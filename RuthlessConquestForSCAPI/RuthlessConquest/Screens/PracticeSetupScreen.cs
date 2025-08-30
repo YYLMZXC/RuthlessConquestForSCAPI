@@ -8,30 +8,19 @@ using Game;
 namespace RuthlessConquest {
     public class PracticeSetupScreen : Screen {
         public SliderWidget PlayersCountSlider;
-
         public SliderWidget PlanetsCountSlider;
-
         public SliderWidget SpecialPlanetsCountSlider;
-
         public SliderWidget NeutralsPopulationSlider;
-
         public SliderWidget SpecialEventsSlider;
-
         public BevelledButtonWidget AILevelButton;
-
         public BevelledButtonWidget ShipRangeButton;
-
         public BevelledButtonWidget WorldSeedButton;
-
         public ButtonWidget PlayButton;
-
         public ButtonWidget BackButton;
-
         public PlayerType AILevel = PlayerType.EasyAI;
-
         public ShipRange ShipRange = ShipRange.Short;
-
         public string WorldSeed = string.Empty;
+        public const string fName = "RCPracticeSetupScreen";
 
         public PracticeSetupScreen() {
             Widget[] obj = [new BackgroundWidget(), new BoidsWidget(), new InterlaceWidget(), null];
@@ -44,7 +33,10 @@ namespace RuthlessConquest {
                         Size = new Vector2(float.PositiveInfinity, -1f),
                         Children = {
                             new LabelWidget {
-                                Text = "Set practice options:", FontScale = 0.75f, Color = Colors.Fore, HorizontalAlignment = WidgetAlignment.Center
+                                Text = LanguageControl.Get(fName, "1"),
+                                FontScale = 0.75f,
+                                Color = Colors.Fore,
+                                HorizontalAlignment = WidgetAlignment.Center
                             }
                         }
                     },
@@ -60,7 +52,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "AI LEVEL",
+                        Text = LanguageControl.Get(fName, "2"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -79,7 +71,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "SHIP RANGE",
+                        Text = LanguageControl.Get(fName, "3"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -98,7 +90,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "WORLD SEED",
+                        Text = LanguageControl.Get(fName, "4"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -117,7 +109,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "PLAYERS",
+                        Text = LanguageControl.Get(fName, "5"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -131,7 +123,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "SPECIAL EVENTS FREQ",
+                        Text = LanguageControl.Get(fName, "6"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -147,7 +139,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "PLANETS",
+                        Text = LanguageControl.Get(fName, "7"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -161,7 +153,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "SPECIAL PLANETS",
+                        Text = LanguageControl.Get(fName, "8"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -175,7 +167,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "PLANET POPULATION",
+                        Text = LanguageControl.Get(fName, "9"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -192,10 +184,12 @@ namespace RuthlessConquest {
             panel1.Children.Add(obj3);
             panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, 20f) });
             StackPanelWidget obj22 = new() { Direction = LayoutDirection.Horizontal, HorizontalAlignment = WidgetAlignment.Center };
-            PlayButton = new BevelledButtonWidget { Text = "START GAME", Size = new Vector2(300f, 60f), Margin = new Vector2(20f, 0f) };
+            PlayButton = new BevelledButtonWidget {
+                Text = LanguageControl.Get(fName, "10"), Size = new Vector2(300f, 60f), Margin = new Vector2(20f, 0f)
+            };
             obj22.Children.Add(PlayButton);
             BackButton = new BevelledButtonWidget {
-                Text = "BACK", Size = new Vector2(200f, 60f), Margin = new Vector2(20f, 0f), Sound = "RCSounds/Click2"
+                Text = LanguageControl.Back, Size = new Vector2(200f, 60f), Margin = new Vector2(20f, 0f), Sound = "RCSounds/Click2"
             };
             obj22.Children.Add(BackButton);
             panel1.Children.Add(obj22);
@@ -218,7 +212,7 @@ namespace RuthlessConquest {
                 DialogsManager.ShowDialog(
                     this,
                     new ListSelectionDialog(
-                        "Select AI Level",
+                        LanguageControl.Get(fName, "11"),
                         items,
                         56f,
                         o => Player.GetPlayerTypeName((PlayerType)o).ToUpper(),
@@ -235,7 +229,7 @@ namespace RuthlessConquest {
                 DialogsManager.ShowDialog(
                     this,
                     new ListSelectionDialog(
-                        "Select Ship Range",
+                        LanguageControl.Get(fName, "12"),
                         values,
                         56f,
                         o => Ship.GetShipRangeName((ShipRange)o).ToUpper(),
@@ -251,7 +245,7 @@ namespace RuthlessConquest {
                 DialogsManager.ShowDialog(
                     null,
                     new TextBoxDialog(
-                        "World Seed (leave blank for random)",
+                        LanguageControl.Get(fName, "13"),
                         WorldSeed,
                         12,
                         delegate(string s) {
@@ -290,7 +284,7 @@ namespace RuthlessConquest {
             }
             AILevelButton.Text = Player.GetPlayerTypeName(AILevel).ToUpper();
             ShipRangeButton.Text = Ship.GetShipRangeName(ShipRange).ToUpper();
-            WorldSeedButton.Text = string.IsNullOrEmpty(WorldSeed) ? "<random>" : WorldSeed;
+            WorldSeedButton.Text = string.IsNullOrEmpty(WorldSeed) ? LanguageControl.Get(fName, "14") : WorldSeed;
             PlayersCountSlider.Text = PlayersCountSlider.Value.ToString(CultureInfo.InvariantCulture);
             PlanetsCountSlider.Text = PlanetsCountSlider.Value.ToString(CultureInfo.InvariantCulture);
             SpecialPlanetsCountSlider.Text = SpecialPlanetsCountSlider.Value.ToString(CultureInfo.InvariantCulture);

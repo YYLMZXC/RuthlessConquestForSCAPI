@@ -1,0 +1,237 @@
+{
+  "RCMainMenuScreen": {
+    "1": "PRACTICE",
+    "2": "MULTIPLAYER",
+    "3": "SETTINGS",
+    "4": "MORE GAMES...",
+    "5": "Copyright 2018-2022  ",
+    "6": "Candy Rufus Games",
+    "7": "  Version ",
+    "8": "Do you want a quick practice against the AI first?"
+  },
+  "RCPracticeSetupScreen": {
+    "1": "Set practice options:",
+    "2": "AI LEVEL",
+    "3": "SHIP RANGE",
+    "4": "WORLD SEED",
+    "5": "PLAYERS",
+    "6": "SPECIAL EVENTS FREQ",
+    "7": "PLANETS",
+    "8": "SPECIAL PLANETS",
+    "9": "PLANET POPULATION",
+    "10": "START GAME",
+    "11": "Select AI Level",
+    "12": "Select Ship Range",
+    "13": "World Seed (leave blank for random)",
+    "14": "<random>"
+  },
+  "RCGameSetupScreen": {
+    "1": "Set game options:",
+    "2": "GAME TYPE",
+    "3": "Select game type",
+    "4": "WIFI / LAN",
+    "5": "INTERNET",
+    "6": "Only players on your local network / WIFI will be able to connect to your game",
+    "7": "Players on the entire internet will be able to connect to your game"
+  },
+  "RCGameListScreen": {
+    "1": "Searching for games...",
+    "2": "JOIN GAME",
+    "3": "SPECTATE",
+    "4": "CREATE GAME",
+    "5": "WIFI / LAN GAME",
+    "6": " by {0}",
+    "7": "@ {0}",
+    "8": "INTERNET GAME",
+    "9": "{0} planets | range {1} | AI {2} | population {3}%",
+    "10": "{0}/{1} players | {2} spectators | ping {3}",
+    "11": "unknown",
+    "12": "{0}ms",
+    "13": " | started {0} ago",
+    "14": "UPDATE REQUIRED",
+    "15": "You need a newer version of the game to play online (current {0}, required {1}).",
+    "16": "UPDATE"
+  },
+  "RCSettingsScreen": {
+    "1": "Settings:",
+    "2": "NICKNAME",
+    "3": "PREFERRED FACTION",
+    "4": "DEFAULT SEND FLEET %",
+    "5": "SHOW PLAYER FLAGS",
+    "6": "SFX VOLUME",
+    "7": "MUSIC VOLUME",
+    "8": "<click to choose>"
+  },
+  "RCCreditsScreen": {
+    "1": "RUTHLESS CONQUEST",
+    "2": "A GAME BY CANDYRUFUSGAMES",
+    "3": "SURVIVALCRAFT\n(free demo)",
+    "4": "SURVIVALCRAFT 2\n",
+    "5": "BUGS ATTACK\n",
+    "6": "GET SUPPORT OR CONTACT US"
+  },
+  "RCGameScreen": {
+    "1": "DISCONNECTED",
+    "2": "You have been disconnected from the game.",
+    "3": "Desync"
+  },
+  "RCConnectingDialog": {
+    "1": "CONNECTING",
+    "2": "Waiting for {0}...",
+    "3": "STARTING GAME",
+    "4": "Waiting for local server...",
+    "5": "SEARCHING FOR SERVER",
+    "6": "Unknown GameType.",
+    "7": "NETWORK ERROR",
+    "8": "Error code: {0} ({1}).",
+    "9": "CANNOT CONNECT",
+    "10": "NO SERVER FOUND",
+    "11": "No internet server is currently available. You can still create a LAN/WIFI game."
+  },
+  "RCCountdownDialog": {
+    "1": "START IN {0}",
+    "2": "GO!"
+  },
+  "FactionSelectionDialog": {
+    "1": "Select Faction"
+  },
+  "RCGameMenuDialog": {
+    "1": "INSTRUCTIONS",
+    "2": "You need to capture all special planets to win:",
+    "3": "Your planet",
+    "4": "Special planet",
+    "5": "Tap your planet, then tap on another planet to attack.\nLong-press a planet for more options.\nSelect multiple planets by dragging a rectangle across the screen.",
+    "6": "START",
+    "7": "DON'T SHOW AGAIN",
+    "8": "RESUME",
+    "9": "DISCONNECT",
+    "10": "It's very naughty to read too many tips in one go :-(",
+    "11": "You are the host, do you want to shutdown the game and disconnect all the players?",
+    "12": "Do you want to disconnect from the game? Other players will continue and AI will take over your empire.",
+    "13": "Do you want to disconnect from the game?"
+  },
+  "RCTips": [
+    "TIP: players with a * share IP address (cheating possible)",
+    "TIP: bigger planets produce more ships",
+    "TIP: capture all special planets to win",
+    "TIP: launch satellites to defend your planets",
+    "TIP: a satellite will fire on any enemy ships in range",
+    "TIP: disable satellites to let your enemy's enemy reinforcements pass",
+    "TIP: watch out for the Antarans, they ruled this galaxy once!",
+    "TIP: when your enemies weaken themselves against each other, attack!",
+    "TIP: neutral satellites only fire on ships attacking neutral planets",
+    "TIP: weaker players might occasionally receive reinforcements",
+    "TIP: freshly captured planet stops production for a while",
+    "TIP: empire productivity falls when it's very large",
+    "TIP: numbers on planets turn grey when empire productivity is low",
+    "TIP: don't expend your forces on neutrals when enemy is at the door",
+    "TIP: send ships in small groups to reduce losses from satellites",
+    "TIP: attack is silver, defence is gold, counterattack is priceless",
+    "TIP: gift ships to neutrals separating you from a powerful enemy",
+    "TIP: practice against AI to hone your skills",
+    "TIP: it's often a mistake to attack the weaker of two opponents",
+    "TIP: Antarans don't like factions that grow too big",
+    "TIP: a planet stops production if it reaches capacity",
+    "TIP: it's ruinous to sit between two warring factions",
+    "TIP: ships will slowly die on an overcrowded planet",
+    "TIP: neutral planets slowly gather strength",
+    "TIP: rush his large planets if he stretches himself too thin",
+    "TIP: if he sends ships, attack the planet they launched from",
+    "TIP: set up continuous ship delivery from safe planets in the back",
+    "TIP: build up reserves before attack",
+    "TIP: against satellites, attack in small groups to reduce losses"
+  ],
+  "RCGameResultDialog": {
+    "1": "VICTORY!",
+    "2": "You have crushed all your enemies.",
+    "3": "FABULOUS",
+    "4": "You have captured all special planets.",
+    "5": "NEAT",
+    "6": "DEFEAT!",
+    "7": "{0} has managed to capture all special planets.",
+    "8": "WHAT?!",
+    "9": "Your empire has crumbled to dust.",
+    "10": "LEAVE",
+    "11": "SPECTATE"
+  },
+  "RCGiftOrderDialog": {
+    "1": "GIFT ALL",
+    "2": "{0} ships",
+    "3": "GIFT 50%",
+    "4": "GIFT 20%",
+    "5": "Gift Ships"
+  },
+  "RCMessageDialog": {
+    "1": "MessageDialog must have at least one button."
+  },
+  "RCOrderDialog": {
+    "1": "SEND ALL",
+    "2": "{0} ships",
+    "3": "SEND 20%",
+    "4": "CONTINUOUS",
+    "5": "Sends ships as they are produced",
+    "6": "GIFT SHIPS...",
+    "7": "Gift ships to another player",
+    "8": "LAUNCH 1st SATELLITE",
+    "9": "LAUNCH 2nd SATELLITE",
+    "10": "Costs {0} ships",
+    "11": "Issue Order",
+    "12": "Cannot launch satellite"
+  },
+  "RCWaitingForPlayersDialog": {
+    "1": "WAITING FOR PLAYERS TO JOIN",
+    "2": "WORLD",
+    "3": "START NOW",
+    "4": "DISCONNECT",
+    "5": "{0} (YOU)",
+    "6": "EMPTY SLOT - {0}"
+  },
+  "RCShipRangeName": [
+    "Unknown",
+    "Tiny",
+    "Mini",
+    "Short",
+    "Medium",
+    "Long",
+    "Very Long",
+    "Unlimited"
+  ],
+  "RCPlayerTypeName": [
+    "Unknown player type",
+    "Human",
+    "Novice",
+    "Easy",
+    "Moderate",
+    "Hard",
+    "Very Hard",
+    "Brutal"
+  ],
+  "RCSpecialEventsModule": {
+    "1": "ANTARANS ATTACK!",
+    "2": "REINFORCEMENTS ARRIVE!"
+  },
+  "RCHumanPlayer": {
+    "1": "Continuous order cleared",
+    "2": "No route found",
+    "3": "Ships will be continuously sent",
+    "4": "Satellites disabled",
+    "5": "Satellites enabled"
+  },
+  "RCServer": {
+    "1": "Starting RuthlessConquest server on {0} UTC, version {1}",
+    "2": "Server address is {0}",
+    "3": "Unrecognized message.",
+    "4": "{0} games with {1} players",
+    "5": "Server load {0} ({1}), {2} kB sent, {3} kB received, {4} users in the last 60 seconds",
+    "6": "Player {0} at {1} ({2}, {3}) created game {4} ({5})",
+    "7": "Game creation by {0} ({1}, {2}) refused because too many games in progress ({3})",
+    "8": "Game creation by {0} ({1}, {2}) refused because of invalid player name \"{3}\"",
+    "9": "Game join by {0} ({1}, {2}) refused because of invalid player name \"{3}\"",
+    "10": "Received StartGameMessage from unknown player at {0}.",
+    "11": "Received PlayerOrdersMessage from unknown player at {0}.",
+    "12": "Received GameImageMessage from unknown player at {0}.",
+    "13": "Received GameStateMessage from unknown player at {0}.",
+    "14": "Received GameStateHashMessage from unknown player at {0}.",
+    "15": "Received GameStateMessage from unknown player at {0}."
+  }
+}

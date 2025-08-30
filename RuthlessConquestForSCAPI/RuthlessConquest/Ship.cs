@@ -3,13 +3,12 @@ using System.Linq;
 using Engine;
 using Engine.Graphics;
 using Engine.OldSerialization;
+using Game;
 
 namespace RuthlessConquest {
     public class Ship : Entity {
         public static DynamicArray<Body> TmpBodyList = new();
-
         public int RouteIndex;
-
         public Body Body { get; }
 
         public Point2 Position {
@@ -18,13 +17,9 @@ namespace RuthlessConquest {
         }
 
         public Point2 Velocity { get; set; }
-
         public Faction Faction { get; set; }
-
         public Faction GiftToFaction { get; set; }
-
         public Planet Source { get; set; }
-
         public DynamicArray<Planet> Route { get; } = new();
 
         public Ship() {
@@ -184,40 +179,31 @@ namespace RuthlessConquest {
         }
 
         public static string GetShipRangeName(ShipRange shipRange) {
-            switch (shipRange) {
-                case ShipRange.Tiny: return "Tiny";
-                case ShipRange.Mini: return "Mini";
-                case ShipRange.Short: return "Short";
-                case ShipRange.Medium: return "Medium";
-                case ShipRange.Long: return "Long";
-                case ShipRange.VeryLong: return "Very Long";
-                case ShipRange.Unlimited: return "Unlimited";
-                default: {
-                    int num = (int)shipRange;
-                    return num.ToString();
-                }
-            }
-        }
-
-        public static Color GetColor(Faction faction) {
-            if (faction == Faction.Neutral) {
-                return Color.White;
-            }
-            return Planet.GetColor(faction);
-        }
-
-        public static Texture2D GetTexture(Faction faction) {
-            return faction switch {
-                Faction.Faction1 => Textures.Ship1,
-                Faction.Faction2 => Textures.Ship2,
-                Faction.Faction3 => Textures.Ship3,
-                Faction.Faction4 => Textures.Ship4,
-                Faction.Faction5 => Textures.Ship5,
-                Faction.Faction6 => Textures.Ship6,
-                Faction.Neutral => Textures.Ship7,
-                _ => Textures.Ship1
+            int index = shipRange switch {
+                ShipRange.Tiny => 1,
+                ShipRange.Mini => 2,
+                ShipRange.Short => 3,
+                ShipRange.Medium => 4,
+                ShipRange.Long => 5,
+                ShipRange.VeryLong => 6,
+                ShipRange.Unlimited => 7,
+                _ => 0
             };
+            return $"{LanguageControl.Get("RCShipRangeName", index)} ({(int)shipRange})";
         }
+
+        public static Color GetColor(Faction faction) => faction == Faction.Neutral ? Color.White : Planet.GetColor(faction);
+
+        public static Texture2D GetTexture(Faction faction) => faction switch {
+            Faction.Faction1 => Textures.Ship1,
+            Faction.Faction2 => Textures.Ship2,
+            Faction.Faction3 => Textures.Ship3,
+            Faction.Faction4 => Textures.Ship4,
+            Faction.Faction5 => Textures.Ship5,
+            Faction.Faction6 => Textures.Ship6,
+            Faction.Neutral => Textures.Ship7,
+            _ => Textures.Ship1
+        };
 
         public Color GetColor() {
             if (GiftToFaction != Faction.None) {

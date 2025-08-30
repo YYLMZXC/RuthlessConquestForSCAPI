@@ -61,10 +61,12 @@ namespace RuthlessConquest {
             panel1.AddChildren(new CanvasWidget { Size = new Vector2(0f, float.PositiveInfinity) });
             StackPanelWidget panel2 = new() { Direction = LayoutDirection.Horizontal, HorizontalAlignment = WidgetAlignment.Center };
             panel1.AddChildren(panel2);
-            m_okButtonWidget = new BevelledButtonWidget { Name = "TextBoxDialog.OkButton", Text = "OK", Size = new Vector2(200f, 60f) };
+            m_okButtonWidget = new BevelledButtonWidget { Name = "TextBoxDialog.OkButton", Text = LanguageControl.Ok, Size = new Vector2(200f, 60f) };
             panel2.AddChildren(m_okButtonWidget);
             panel2.AddChildren(new CanvasWidget { Size = new Vector2(40f, 0f) });
-            m_cancelButtonWidget = new BevelledButtonWidget { Name = "TextBoxDialog.CancelButton", Text = "CANCEL", Size = new Vector2(200f, 60f) };
+            m_cancelButtonWidget = new BevelledButtonWidget {
+                Name = "TextBoxDialog.CancelButton", Text = LanguageControl.Cancel, Size = new Vector2(200f, 60f)
+            };
             panel2.AddChildren(m_cancelButtonWidget);
             //XElement node = ContentManager.Get<XElement>("RCDialogs/TextBoxDialog");
             //LoadContents(this, node);

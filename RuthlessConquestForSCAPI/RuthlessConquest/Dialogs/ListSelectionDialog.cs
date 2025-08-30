@@ -60,11 +60,17 @@ namespace RuthlessConquest {
                 HorizontalAlignment = WidgetAlignment.Center
             };
             root.AddChildren(TitleLabelWidget);
-            ContentWidget = new CanvasWidget { Name = "ListSelectionDialog.Content", Size = new Vector2(600f, 4000f), ClampToBounds = true };
+            ContentWidget = new CanvasWidget { Name = "ListSelectionDialog.Content", Size = new Vector2(600f, 400f), ClampToBounds = true };
             root.AddChildren(ContentWidget);
             ContentWidget.AddChildren(new RectangleWidget { FillColor = Colors.Back, OutlineColor = Colors.ForeDim, OutlineThickness = 2f });
             ContentWidget.AddChildren(new InterlaceWidget());
-            ListWidget = new ListPanelWidget { Name = "ListSelectionDialog.List", Direction = LayoutDirection.Vertical, Margin = new Vector2(3, 3) };
+            ListWidget = new ListPanelWidget {
+                Name = "ListSelectionDialog.List",
+                Direction = LayoutDirection.Vertical,
+                Margin = new Vector2(3, 3),
+                HorizontalAlignment = WidgetAlignment.Center,
+                VerticalAlignment = WidgetAlignment.Center
+            };
             ContentWidget.AddChildren(ListWidget);
             SelectionHandler = selectionHandler;
             TitleLabelWidget.Text = title;

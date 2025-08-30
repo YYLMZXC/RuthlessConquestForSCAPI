@@ -6,17 +6,14 @@ using Game;
 
 namespace RuthlessConquest {
     public class GiftOrderDialog : ListSelectionDialog {
+        public const string fName = "RCGiftOrderDialog";
+
         public class OrderWidget : StackPanelWidget {
             public HumanPlayer Player { get; }
-
             public Planet TargetPlanet { get; }
-
             public IEnumerable<Planet> SelectedPlanets { get; }
-
             public int OrderIndex { get; }
-
             public LabelWidget Label1 { get; }
-
             public LabelWidget Label2 { get; }
 
             public OrderWidget(HumanPlayer player, Planet targetPlanet, IEnumerable<Planet> selectedPlanets, int orderIndex) {
@@ -33,18 +30,21 @@ namespace RuthlessConquest {
             }
 
             public override void MeasureOverride(Vector2 parentAvailableSize) {
-                IEnumerable<Planet> source = SelectedPlanets.Where(p => p != TargetPlanet);
-                if (OrderIndex == 0) {
-                    Label1.Text = "GIFT ALL";
-                    Label2.Text = $"{source.Sum(p => p.ShipsCount)} ships";
-                }
-                else if (OrderIndex == 1) {
-                    Label1.Text = "GIFT 50%";
-                    Label2.Text = $"{MathUtils.Ceiling(source.Sum(p => p.ShipsCount) * 0.5f)} ships";
-                }
-                else if (OrderIndex == 2) {
-                    Label1.Text = "GIFT 20%";
-                    Label2.Text = $"{MathUtils.Ceiling(source.Sum(p => p.ShipsCount) * 0.2f)} ships";
+                string format = LanguageControl.Get(fName, "2");
+                int sum = SelectedPlanets.Where(p => p != TargetPlanet).Sum(p => p.ShipsCount);
+                switch (OrderIndex) {
+                    case 0:
+                        Label1.Text = LanguageControl.Get(fName, "1");
+                        Label2.Text = string.Format(format, sum);
+                        break;
+                    case 1:
+                        Label1.Text = LanguageControl.Get(fName, "3");
+                        Label2.Text = string.Format(format, sum / 2);
+                        break;
+                    case 2:
+                        Label1.Text = LanguageControl.Get(fName, "4");
+                        Label2.Text = string.Format(format, sum / 5);
+                        break;
                 }
                 base.MeasureOverride(parentAvailableSize);
             }
@@ -55,7 +55,7 @@ namespace RuthlessConquest {
         public Planet TargetPlanet;
 
         public GiftOrderDialog(HumanPlayer player, Planet targetPlanet, IEnumerable<Planet> selectedPlanets) : base(
-            "Gift Ships",
+            LanguageControl.Get(fName, "5"),
             CreateItems(player, targetPlanet, selectedPlanets),
             68f,
             o => new OrderWidget(player, targetPlanet, selectedPlanets, (int)o),

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -8,58 +9,46 @@ using System.Threading;
 using System.Threading.Tasks;
 using Comms;
 using Engine;
+using Game;
 
 namespace RuthlessConquest {
     public class Server : IDisposable {
         public const int PortNumber = 40102;
-
         public const int StepsPerSecond = 60;
-
         public const float StepDuration = 1f / 60f;
-
         public const int StepsPerTick = 30;
-
         public const float TickDuration = 0.5f;
-
+        public const string fName = "RCServer";
         public Thread Thread;
-
         public ServerConfig Config;
-
         public byte[] CachedGameListMessageBytes;
-
         public double CachedGameListMessageTime;
-
         public double TotalLoadTime;
-
         public double LastLoadReportTime;
-
         public Dictionary<IPEndPoint, double> RecentlySeenUsers = new();
-
         public DynamicArray<IPEndPoint> ToRemove = [];
-
         public Peer Peer { get; }
-
         public bool IsDedicatedServer { get; }
-
         public bool IsUsingInProcessTransmitter { get; }
-
         public bool IsPaused { get; set; }
-
         public bool IsDisposing { get; set; }
-
         public DynamicArray<ServerGame> Games { get; } = [];
 
         public Server(bool isDedicatedServer, bool useInProcessTransmitter) {
             Log.Information(
-                $"Starting RuthlessConquest server on {DateTime.Now.ToUniversalTime():dd/MM/yyyy HH:mm:ss} UTC, version {Assembly.GetExecutingAssembly().GetName().Version}"
+                string.Format(
+                    LanguageControl.Get(fName, "1"),
+                    DateTime.Now.ToUniversalTime().ToString(CultureInfo.CurrentCulture),
+                    VersionsManager.Version
+                )
             );
             IsDedicatedServer = isDedicatedServer;
             IsUsingInProcessTransmitter = useInProcessTransmitter;
             Config = new ServerConfig(this);
             ITransmitter transmitter = !useInProcessTransmitter
-                ? new DiagnosticTransmitter(new UdpTransmitter(40102))
+                ? new DiagnosticTransmitter(new UdpTransmitter(PortNumber))
                 : new DiagnosticTransmitter(new InProcessTransmitter());
-            Log.Information($"Server address is {transmitter.Address}");
+            Log.Information(string.Format(LanguageControl.Get(fName, "2"), transmitter.Address));
             Peer = new Peer(transmitter);
             Peer.Settings.SendPeerConnectDisconnectNotifications = false;
             Peer.Comm.Settings.ResendPeriods = [0.5f, 0.5f, 1f, 1.5f, 2f];
@@ -79,7 +68,7 @@ namespace RuthlessConquest {
             Peer.PeerDiscoveryRequest += delegate(Packet p) {
                 if (!IsDisposing) {
                     if (p.Bytes.Length < 4) {
-                        throw new ProtocolViolationException("Unrecognized message.");
+                        throw new ProtocolViolationException(LanguageControl.Get(fName, "3"));
                     }
                     HandlePeerDiscovery(new Version(p.Bytes, 0), p.Address);
                 }
@@ -89,7 +78,7 @@ namespace RuthlessConquest {
                     Message message = Message.Read(p.Bytes);
                     if (!(message is CreateGameMessage message2)) {
                         if (!(message is JoinGameMessage message3)) {
-                            throw new ProtocolViolationException("Unrecognized message.");
+                            throw new ProtocolViolationException(LanguageControl.Get(fName, "3"));
                         }
                         Handle(message3, p.PeerData);
                     }
@@ -111,7 +100,7 @@ namespace RuthlessConquest {
                             if (!(message4 is GameImageMessage message7)) {
                                 if (!(message4 is GameStateMessage message8)) {
                                     if (!(message4 is GameStateHashMessage message9)) {
-                                        throw new ProtocolViolationException("Unrecognized message.");
+                                        throw new ProtocolViolationException(LanguageControl.Get(fName, "3"));
                                     }
                                     Handle(message9, p.PeerData);
                                 }
@@ -157,7 +146,7 @@ namespace RuthlessConquest {
         public string GetStatsString() {
             int count = Games.Count;
             int num = Games.SelectMany(gd => gd.Players).Count();
-            return $"{count} games with {num} players";
+            return string.Format(LanguageControl.Get(fName, "4"), count, num);
         }
 
         public void Run() {
@@ -213,10 +202,13 @@ namespace RuthlessConquest {
                     if (LastLoadReportTime > 0.0
                         && Peer.Comm.Transmitter is DiagnosticTransmitter diagnosticTransmitter) {
                         Log.Information(
-                            string.Concat(
-                                $"Server load {TotalLoadTime / (realTime4 - LastLoadReportTime):0.000000} ({GetStatsString()}), "
-                                + $"{diagnosticTransmitter.Stats.BytesSent / 1024} kB sent, {diagnosticTransmitter.Stats.BytesReceived / 1024} kB received, ",
-                                $"{RecentlySeenUsers.Count} users in the last 60 seconds"
+                            string.Format(
+                                LanguageControl.Get(fName, "5"),
+                                (TotalLoadTime / (realTime4 - LastLoadReportTime)).ToString("0.000000"),
+                                GetStatsString(),
+                                diagnosticTransmitter.Stats.BytesSent / 1024,
+                                diagnosticTransmitter.Stats.BytesReceived / 1024,
+                                RecentlySeenUsers.Count
                             )
                         );
                     }
@@ -290,12 +282,26 @@ namespace RuthlessConquest {
                         Message.Write(new GameCreatedMessage { GameId = serverGame.GameId, CreationParameters = message.CreationParameters })
                     );
                     Log.Information(
-                        $"Player {message.CreationParameters.CreatingPlayerName} at {peerData.Address} ({message.CreationParameters.CreatingPlayerPlatform}, {message.ReceivedVersion}) created game {serverGame.GameId} ({GetStatsString()})"
+                        string.Format(
+                            LanguageControl.Get(fName, "6"),
+                            message.CreationParameters.CreatingPlayerName,
+                            peerData.Address,
+                            message.CreationParameters.CreatingPlayerPlatform,
+                            message.ReceivedVersion,
+                            serverGame.GameId,
+                            GetStatsString()
+                        )
                     );
                 }
                 else {
                     Log.Warning(
-                        $"Game creation by {peerData.Address} ({message.CreationParameters.CreatingPlayerPlatform}, {message.ReceivedVersion}) refused because too many games in progress ({Games.Count})"
+                        string.Format(
+                            LanguageControl.Get(fName, "7"),
+                            peerData.Address,
+                            message.CreationParameters.CreatingPlayerPlatform,
+                            message.ReceivedVersion,
+                            Games.Count
+                        )
                     );
                     Peer.RefuseConnect(
                         peerData,
@@ -305,7 +311,13 @@ namespace RuthlessConquest {
             }
             else {
                 Log.Warning(
-                    $"Game creation by {peerData.Address} ({message.CreationParameters.CreatingPlayerPlatform}, {message.ReceivedVersion}) refused because of invalid player name \"{message.CreationParameters.CreatingPlayerName}\""
+                    string.Format(
+                        LanguageControl.Get(fName, "8"),
+                        peerData.Address,
+                        message.CreationParameters.CreatingPlayerPlatform,
+                        message.ReceivedVersion,
+                        message.CreationParameters.CreatingPlayerName
+                    )
                 );
                 Peer.RefuseConnect(peerData, Message.Write(new RefusedMessage { Reason = "Please change your nickname in Settings." }));
             }
@@ -323,7 +335,13 @@ namespace RuthlessConquest {
             }
             else {
                 Log.Warning(
-                    $"Game join by {peerData.Address} ({message.PlayerPlatform}, {message.ReceivedVersion}) refused because of invalid player name \"{message.PlayerName}\""
+                    string.Format(
+                        LanguageControl.Get(fName, "9"),
+                        peerData.Address,
+                        message.PlayerPlatform,
+                        message.ReceivedVersion,
+                        message.PlayerName
+                    )
                 );
                 Peer.RefuseConnect(peerData, Message.Write(new RefusedMessage { Reason = "Please change your nickname in Settings." }));
             }
@@ -336,7 +354,7 @@ namespace RuthlessConquest {
                 player.Game.Handle(message, player);
                 return;
             }
-            throw new ProtocolViolationException($"Received StartGameMessage from unknown player at {peerData.Address}.");
+            throw new ProtocolViolationException(string.Format(LanguageControl.Get(fName, "10"), peerData.Address));
         }
 
         public void Handle(PlayerOrdersMessage message, PeerData peerData) {
@@ -346,7 +364,7 @@ namespace RuthlessConquest {
                 player.Game.Handle(message, player);
                 return;
             }
-            throw new ProtocolViolationException($"Received PlayerOrdersMessage from unknown player at {peerData.Address}.");
+            throw new ProtocolViolationException(string.Format(LanguageControl.Get(fName, "11"), peerData.Address));
         }
 
         public void Handle(GameImageMessage message, PeerData peerData) {
@@ -356,7 +374,7 @@ namespace RuthlessConquest {
                 player.Game.Handle(message, player);
                 return;
             }
-            throw new ProtocolViolationException($"Received GameImageMessage from unknown player at {peerData.Address}.");
+            throw new ProtocolViolationException(string.Format(LanguageControl.Get(fName, "12"), peerData.Address));
         }
 
         public void Handle(GameStateMessage message, PeerData peerData) {
@@ -366,7 +384,7 @@ namespace RuthlessConquest {
                 player.Game.Handle(message, player);
                 return;
             }
-            throw new ProtocolViolationException($"Received GameStateMessage from unknown player at {peerData.Address}.");
+            throw new ProtocolViolationException(string.Format(LanguageControl.Get(fName, "13"), peerData.Address));
         }
 
         public void Handle(GameStateHashMessage message, PeerData peerData) {
@@ -376,7 +394,7 @@ namespace RuthlessConquest {
                 player.Game.Handle(message, player);
                 return;
             }
-            throw new ProtocolViolationException($"Received GameStateHashMessage from unknown player at {peerData.Address}.");
+            throw new ProtocolViolationException(string.Format(LanguageControl.Get(fName, "14"), peerData.Address));
         }
 
         public void HandleDisconnect(PeerData peerData) {
@@ -385,7 +403,7 @@ namespace RuthlessConquest {
                 player.Game.HandleDisconnect(player);
                 return;
             }
-            throw new ProtocolViolationException($"Received GameStateMessage from unknown player at {peerData.Address}.");
+            throw new ProtocolViolationException(string.Format(LanguageControl.Get(fName, "15"), peerData.Address));
         }
 
         public void WindowActivated() {
@@ -411,7 +429,7 @@ namespace RuthlessConquest {
             if (NamesManager.ValidatePlayerName(playerName) != null) {
                 return false;
             }
-            if (!(playerName == "Kaalus")) {
+            if (playerName != "Kaalus") {
                 return playerName.Replace(" ", "").ToLower() != "kaalus";
             }
             return true;

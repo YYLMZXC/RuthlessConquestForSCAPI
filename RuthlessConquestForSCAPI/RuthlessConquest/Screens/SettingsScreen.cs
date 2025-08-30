@@ -4,20 +4,14 @@ using Game;
 namespace RuthlessConquest {
     public class SettingsScreen : Screen {
         public ButtonWidget NicknameButton;
-
         public BevelledButtonWidget FactionButton;
-
         public RectangleWidget FactionRectangle;
-
         public SliderWidget DefaultFleetStrengthSlider;
-
         public BevelledButtonWidget ShowFlagsButton;
-
         public SliderWidget SfxSlider;
-
         public SliderWidget MusicSlider;
-
         public ButtonWidget BackButton;
+        public const string fName = "RCSettingsScreen";
 
         public SettingsScreen() {
             Widget[] obj = [new BackgroundWidget(), new BoidsWidget(), new InterlaceWidget(), null];
@@ -30,7 +24,10 @@ namespace RuthlessConquest {
                         Size = new Vector2(float.PositiveInfinity, -1f),
                         Children = {
                             new LabelWidget {
-                                Text = "Settings:", FontScale = 0.75f, Color = Colors.Fore, HorizontalAlignment = WidgetAlignment.Center
+                                Text = LanguageControl.Get(fName, "1"),
+                                FontScale = 0.75f,
+                                Color = Colors.Fore,
+                                HorizontalAlignment = WidgetAlignment.Center
                             }
                         }
                     },
@@ -46,7 +43,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "NICKNAME",
+                        Text = LanguageControl.Get(fName, "2"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -65,7 +62,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "PREFERRED FACTION",
+                        Text = LanguageControl.Get(fName, "3"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -93,7 +90,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "DEFAULT SEND FLEET %",
+                        Text = LanguageControl.Get(fName, "4"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -107,7 +104,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "SHOW PLAYER FLAGS",
+                        Text = LanguageControl.Get(fName, "5"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -126,7 +123,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "SFX VOLUME",
+                        Text = LanguageControl.Get(fName, "6"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -140,7 +137,7 @@ namespace RuthlessConquest {
                 Margin = new Vector2(0f, 3f),
                 Children = {
                     new LabelWidget {
-                        Text = "MUSIC VOLUME",
+                        Text = LanguageControl.Get(fName, "7"),
                         HorizontalAlignment = WidgetAlignment.Far,
                         VerticalAlignment = WidgetAlignment.Center,
                         Margin = new Vector2(20f, 0f)
@@ -155,7 +152,7 @@ namespace RuthlessConquest {
             panel1.Children.Add(obj3);
             panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, 20f) });
             BackButton = new BevelledButtonWidget {
-                Text = "BACK", Size = new Vector2(200f, 60f), Sound = "RCSounds/Click2", HorizontalAlignment = WidgetAlignment.Center
+                Text = LanguageControl.Back, Size = new Vector2(200f, 60f), Sound = "RCSounds/Click2", HorizontalAlignment = WidgetAlignment.Center
             };
             panel1.Children.Add(BackButton);
             panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, 10f) });
@@ -195,13 +192,13 @@ namespace RuthlessConquest {
             if (BackButton.IsClicked) {
                 ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
             }
-            NicknameButton.Text = string.IsNullOrEmpty(SettingsManager.PlayerName) ? "<click to choose>" : SettingsManager.PlayerName;
+            NicknameButton.Text = string.IsNullOrEmpty(SettingsManager.PlayerName) ? LanguageControl.Get(fName, "8") : SettingsManager.PlayerName;
             FactionButton.CenterColor = Player.GetColor(SettingsManager.Faction);
             FactionButton.BevelColor = Player.GetColor(SettingsManager.Faction);
             FactionRectangle.Subtexture = new Subtexture(Ship.GetTexture(SettingsManager.Faction), Vector2.Zero, Vector2.One);
             DefaultFleetStrengthSlider.Value = SettingsManager.DefaultFleetStrength;
             DefaultFleetStrengthSlider.Text = $"{SettingsManager.DefaultFleetStrength * 100f:0}%";
-            ShowFlagsButton.Text = SettingsManager.ShowFlags ? "Yes" : "No";
+            ShowFlagsButton.Text = SettingsManager.ShowFlags ? LanguageControl.Yes : LanguageControl.No;
             SfxSlider.Value = global::Game.SettingsManager.SoundsVolume;
             SfxSlider.Text = $"{(global::Game.SettingsManager.SoundsVolume * 100f):0}%";
             MusicSlider.Value = global::Game.SettingsManager.MusicVolume;

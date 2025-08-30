@@ -7,23 +7,15 @@ using Game;
 namespace RuthlessConquest {
     public class GameScreen : Screen {
         public PlayerLabelWidget[] publicPlayerLabels = new PlayerLabelWidget[7];
-
         public bool DisconnectedDialogShown;
-
+        public const string fName = "RCGameScreen";
         public Server Server { get; set; }
-
         public Client Client { get; set; }
-
         public GameWidget GameWidget { get; }
-
         public IReadOnlyList<PlayerLabelWidget> PlayerLabels => publicPlayerLabels;
-
         public MessagesListWidget MessagesListWidget { get; }
-
         public MessageWidget ConnectionInterruptionMessageWidget { get; set; }
-
         public AliensAttackMessageWidget AliensAttackMessageWidget { get; set; }
-
         public ReinforcementsMessageWidget ReinforcementsMessageWidget { get; set; }
 
         public GameScreen() {
@@ -42,6 +34,8 @@ namespace RuthlessConquest {
             Children.Add(
                 new StackPanelWidget {
                     IsHitTestVisible = false,
+                    HorizontalAlignment = WidgetAlignment.Center,
+                    VerticalAlignment = WidgetAlignment.Center,
                     Direction = LayoutDirection.Vertical,
                     Children = {
                         (ConnectionInterruptionMessageWidget = new MessageWidget()),
@@ -91,9 +85,9 @@ namespace RuthlessConquest {
                     DialogsManager.ShowDialog(
                         this,
                         new MessageDialog(
-                            "DISCONNECTED",
-                            "You have been disconnected from the game.",
-                            "OK",
+                            LanguageControl.Get(fName, "1"),
+                            LanguageControl.Get(fName, "2"),
+                            LanguageControl.Ok,
                             null,
                             delegate { ScreensManager.SwitchScreen("RCMainMenu"); }
                         )
@@ -114,7 +108,7 @@ namespace RuthlessConquest {
         public override void Overdraw(DrawContext dc) {
             if (Server != null
                 && Server.Games.Any(g => g.DesyncDetected)) {
-                dc.PrimitivesRenderer2D.FontBatch(null, 1000).QueueText("Desync", Vector2.Zero, 0f, Color.Gray);
+                dc.PrimitivesRenderer2D.FontBatch(null, 1000).QueueText(LanguageControl.Get(fName, "3"), Vector2.Zero, 0f, Color.Gray);
             }
         }
 

@@ -4,12 +4,10 @@ using Game;
 namespace RuthlessConquest {
     public class CountdownDialog : Dialog {
         public Client Client;
-
         public LabelWidget MessageWidget;
-
         public int LastCounter = -1;
-
         public bool IsHiding;
+        public const string fName = "RCCountdownDialog";
 
         public CountdownDialog(Client client) {
             Client = client;
@@ -34,7 +32,7 @@ namespace RuthlessConquest {
                         LastCounter = num;
                     }
                     if (num != LastCounter) {
-                        MessageWidget.Text = $"START IN {num}";
+                        MessageWidget.Text = string.Format(LanguageControl.Get(fName, "1"), num);
                         MessageWidget.FontScale = 1f;
                         LastCounter = num;
                         AudioManager.PlaySound(Sounds.Countdown, false);
@@ -43,7 +41,7 @@ namespace RuthlessConquest {
                 else if (!IsHiding) {
                     IsHiding = true;
                     AudioManager.PlaySound(Sounds.Start, false);
-                    MessageWidget.Text = "GO!";
+                    MessageWidget.Text = LanguageControl.Get(fName, "2");
                     MessageWidget.FontScale = 1.5f;
                     Time.QueueTimeDelayedExecution(Time.FrameStartTime + 0.6, delegate { DialogsManager.HideDialog(this); });
                 }

@@ -2,6 +2,7 @@ using System;
 using Engine;
 using Engine.Graphics;
 using Engine.OldSerialization;
+using Game;
 
 namespace RuthlessConquest {
     public abstract class Player : Entity {
@@ -53,30 +54,30 @@ namespace RuthlessConquest {
         public virtual void Draw(Color colorTransform) { }
 
         public static string GetPlayerTypeName(PlayerType playerType) {
-            return playerType switch {
-                PlayerType.Human => "Human",
-                PlayerType.NoviceAI => "Novice",
-                PlayerType.EasyAI => "Easy",
-                PlayerType.ModerateAI => "Moderate",
-                PlayerType.HardAI => "Hard",
-                PlayerType.VeryHardAI => "Very Hard",
-                PlayerType.BrutalAI => "Brutal",
-                _ => throw new InvalidOperationException("Unknown player type.")
+            int index = playerType switch {
+                PlayerType.Human => 1,
+                PlayerType.NoviceAI => 2,
+                PlayerType.EasyAI => 3,
+                PlayerType.ModerateAI => 4,
+                PlayerType.HardAI => 5,
+                PlayerType.VeryHardAI => 6,
+                PlayerType.BrutalAI => 7,
+                _ => 0
             };
+            string result = LanguageControl.Get("RCPlayerTypeName", index);
+            return index == 0 ? throw new InvalidOperationException(result) : result;
         }
 
-        public static Player CreatePlayer(PlayerDescription playerDescription) {
-            return playerDescription.Type switch {
-                PlayerType.Human => new HumanPlayer(playerDescription),
-                PlayerType.NoviceAI => new RandomAIPlayer(playerDescription, 0),
-                PlayerType.EasyAI => new RandomAIPlayer(playerDescription, 1),
-                PlayerType.ModerateAI => new RandomAIPlayer(playerDescription, 2),
-                PlayerType.HardAI => new WiseAIPlayer(playerDescription, 0),
-                PlayerType.VeryHardAI => new WiseAIPlayer(playerDescription, 1),
-                PlayerType.BrutalAI => new WiseAIPlayer(playerDescription, 2),
-                _ => throw new InvalidOperationException("Unknown player type.")
-            };
-        }
+        public static Player CreatePlayer(PlayerDescription playerDescription) => playerDescription.Type switch {
+            PlayerType.Human => new HumanPlayer(playerDescription),
+            PlayerType.NoviceAI => new RandomAIPlayer(playerDescription, 0),
+            PlayerType.EasyAI => new RandomAIPlayer(playerDescription, 1),
+            PlayerType.ModerateAI => new RandomAIPlayer(playerDescription, 2),
+            PlayerType.HardAI => new WiseAIPlayer(playerDescription, 0),
+            PlayerType.VeryHardAI => new WiseAIPlayer(playerDescription, 1),
+            PlayerType.BrutalAI => new WiseAIPlayer(playerDescription, 2),
+            _ => throw new InvalidOperationException("Unknown player type.")
+        };
 
         public static Color GetColor(Faction faction) {
             if (faction == Faction.None) {
