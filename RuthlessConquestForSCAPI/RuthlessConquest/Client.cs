@@ -5,21 +5,17 @@ using System.Threading;
 using System.Threading.Tasks;
 using Comms;
 using Engine;
+using Game;
 
 namespace RuthlessConquest {
     public class Client : IDisposable {
+        public const string fName = "RCClient";
         public Game Game { get; set; }
-
         public Peer Peer { get; set; }
-
         public bool IsUsingInProcessTransmitter { get; }
-
         public bool IsPaused { get; set; }
-
         public bool IsGameCreator { get; set; }
-
         public bool IsConnected => Peer.ConnectedTo != null;
-
         public Exception Error { get; set; }
 
         public Client(bool useInProcessTransmitter) {
@@ -27,7 +23,7 @@ namespace RuthlessConquest {
             DiagnosticTransmitter diagnosticTransmitter = !useInProcessTransmitter
                 ? new DiagnosticTransmitter(new UdpTransmitter())
                 : new DiagnosticTransmitter(new InProcessTransmitter());
-            Log.Information($"Starting client on address {diagnosticTransmitter.Address}");
+            Log.Information(string.Format(LanguageControl.Get(fName, "1"), diagnosticTransmitter.Address));
             Peer = new Peer(diagnosticTransmitter);
             Peer.Comm.Settings.ResendPeriods = [0.5f, 0.5f, 1f, 1.5f, 2f];
             Peer.Comm.Settings.MaxResends = 20;
@@ -48,7 +44,7 @@ namespace RuthlessConquest {
                 Message message = Message.Read(p.Bytes);
                 if (!(message is GameCreatedMessage message2)) {
                     if (!(message is GameJoinedMessage message3)) {
-                        throw new ProtocolViolationException("Unrecognized message.");
+                        throw new ProtocolViolationException(LanguageControl.Get(fName, "2"));
                     }
                     Handle(message3, p.PeerData);
                 }
@@ -60,16 +56,16 @@ namespace RuthlessConquest {
                 if (Message.Read(p.Bytes) is RefusedMessage refusedMessage) {
                     throw new ProtocolViolationException(refusedMessage.Reason);
                 }
-                throw new ProtocolViolationException("Unrecognized message.");
+                throw new ProtocolViolationException(LanguageControl.Get(fName, "2"));
             };
-            Peer.ConnectTimedOut += delegate { throw new ProtocolViolationException("Server did not respond."); };
+            Peer.ConnectTimedOut += delegate { throw new ProtocolViolationException(LanguageControl.Get(fName, "3")); };
             Peer.DataMessageReceived += delegate(PeerPacket p) {
                 Message message4 = Message.Read(p.Bytes);
                 if (!(message4 is TickMessage message5)) {
                     if (!(message4 is RequestGameImageMessage message6)) {
                         if (!(message4 is RequestGameStateMessage message7)) {
                             if (!(message4 is Z_PlayerLocationsMessage message8)) {
-                                throw new ProtocolViolationException("Unrecognized message.");
+                                throw new ProtocolViolationException(LanguageControl.Get(fName, "2"));
                             }
                             Handle(message8, p.PeerData);
                         }
@@ -108,7 +104,7 @@ namespace RuthlessConquest {
             lock (Peer.Lock) {
                 if (Peer.ConnectedTo != null
                     || Peer.ConnectingTo != null) {
-                    throw new ProtocolViolationException("Already connected.");
+                    throw new ProtocolViolationException(LanguageControl.Get(fName, "4"));
                 }
                 Error = null;
                 IsGameCreator = true;
@@ -120,7 +116,7 @@ namespace RuthlessConquest {
             lock (Peer.Lock) {
                 if (Peer.ConnectedTo != null
                     || Peer.ConnectingTo != null) {
-                    throw new ProtocolViolationException("Already connected.");
+                    throw new ProtocolViolationException(LanguageControl.Get(fName, "4"));
                 }
                 Error = null;
                 IsGameCreator = false;
@@ -142,10 +138,10 @@ namespace RuthlessConquest {
         public void StartGame() {
             lock (Peer.Lock) {
                 if (Peer.ConnectedTo == null) {
-                    throw new ProtocolViolationException("Not connected.");
+                    throw new ProtocolViolationException(LanguageControl.Get(fName, "5"));
                 }
                 if (!IsGameCreator) {
-                    throw new ProtocolViolationException("Not game creator.");
+                    throw new ProtocolViolationException(LanguageControl.Get(fName, "6"));
                 }
                 Peer.SendDataMessage(Peer.ConnectedTo, DeliveryMode.ReliableSequenced, Message.Write(new StartGameMessage()));
             }
@@ -196,7 +192,7 @@ namespace RuthlessConquest {
                         Game = new Game(message.CreationParameters);
                         return;
                     }
-                    throw new ProtocolViolationException("Game already in progress.");
+                    throw new ProtocolViolationException(LanguageControl.Get(fName, "7"));
                 }
             );
         }
@@ -209,7 +205,7 @@ namespace RuthlessConquest {
                         Game.StepModule.IncomingTickMessages.AddRange(message.TickMessages);
                         return;
                     }
-                    throw new ProtocolViolationException("Game already in progress.");
+                    throw new ProtocolViolationException(LanguageControl.Get(fName, "7"));
                 }
             );
         }
@@ -221,7 +217,7 @@ namespace RuthlessConquest {
                         Game.StepModule.IncomingTickMessages.Add(message);
                         return;
                     }
-                    throw new ProtocolViolationException("Game not in progress.");
+                    throw new ProtocolViolationException(LanguageControl.Get(fName, "8"));
                 }
             );
         }
@@ -234,7 +230,7 @@ namespace RuthlessConquest {
                         Peer.SendDataMessage(Peer.ConnectedTo, DeliveryMode.Reliable, Message.Write(message2));
                         return;
                     }
-                    throw new ProtocolViolationException("Game not in progress.");
+                    throw new ProtocolViolationException(LanguageControl.Get(fName, "8"));
                 }
             );
         }
@@ -255,7 +251,7 @@ namespace RuthlessConquest {
                         Peer.SendDataMessage(Peer.ConnectedTo, DeliveryMode.Reliable, Message.Write(message2));
                         return;
                     }
-                    throw new ProtocolViolationException("Game not in progress.");
+                    throw new ProtocolViolationException(LanguageControl.Get(fName, "8"));
                 }
             );
         }
@@ -268,7 +264,7 @@ namespace RuthlessConquest {
                         Game.PlayersModule.PlayerAddresses = message.PlayerAddresses;
                         return;
                     }
-                    throw new ProtocolViolationException("Game not in progress.");
+                    throw new ProtocolViolationException(LanguageControl.Get(fName, "8"));
                 }
             );
         }

@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Threading.Tasks;
 using Comms;
 using Engine;
+using Game;
 
 namespace RuthlessConquest {
     public static class ServersManager {
@@ -14,27 +15,17 @@ namespace RuthlessConquest {
         ];
 
         public static Peer Peer;
-
         public static List<IPEndPoint> ServerAddresses = [];
-
         public static double LastLocalDiscoveryTime = double.MinValue;
-
         public static double LastInternetDiscoveryTime = double.MinValue;
-
         public static double LocalDiscoveryPeriod;
-
         public static double InternetDiscoveryPeriod;
-
         public static DynamicArray<ServerDescription> publicDiscoveredServers = [];
-
         public static Dictionary<IPEndPoint, double> GameListRequestTimes = new();
-
         public static double GameListLocalRequestTime;
-
+        public const string fName = "RCServersManager";
         public static bool IsDiscoveryStarted { get; set; }
-
         public static ReadOnlyList<ServerDescription> DiscoveredServers => new(publicDiscoveredServers);
-
         public static Version? NewVersionServerDiscovered { get; set; }
 
         public static void StartServerDiscovery(double internetDiscoveryPeriod = 3.0, double localDiscoveryPeriod = 1.0) {
@@ -51,7 +42,7 @@ namespace RuthlessConquest {
                     LastInternetDiscoveryTime = double.MinValue;
                 }
                 catch (Exception arg) {
-                    Log.Warning($"Unable to start server discovery. Reason: {arg}");
+                    Log.Warning(string.Format(LanguageControl.Get(fName, "1"), arg));
                 }
             }
         }
@@ -112,7 +103,7 @@ namespace RuthlessConquest {
                     Task[] tasks = array;
                     Task.WaitAll(tasks, 5000);
                     ServerAddresses = array.Select(t => t.Result).SelectMany(l => l).ToList();
-                    Log.Information("Servers DNS query completed: " + ServerAddresses.Aggregate("", (s, a) => s + a + " "));
+                    Log.Information(LanguageControl.Get(fName, "2") + ServerAddresses.Aggregate("", (s, a) => s + a + " "));
                 }
                 return ServerAddresses.ToList();
             }
@@ -140,7 +131,7 @@ namespace RuthlessConquest {
                 }
                 else {
                     if (!(Message.Read(p.Bytes) is GameListMessage message)) {
-                        throw new ProtocolViolationException("Unrecognized message.");
+                        throw new ProtocolViolationException(LanguageControl.Get(fName, "3"));
                     }
                     Handle(message, p.Address);
                 }

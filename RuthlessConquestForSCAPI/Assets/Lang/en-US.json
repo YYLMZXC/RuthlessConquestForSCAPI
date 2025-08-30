@@ -92,7 +92,7 @@
     "1": "START IN {0}",
     "2": "GO!"
   },
-  "FactionSelectionDialog": {
+  "RCFactionSelectionDialog": {
     "1": "Select Faction"
   },
   "RCGameMenuDialog": {
@@ -233,5 +233,48 @@
     "13": "Received GameStateMessage from unknown player at {0}.",
     "14": "Received GameStateHashMessage from unknown player at {0}.",
     "15": "Received GameStateMessage from unknown player at {0}."
+  },
+  "RCClient": {
+    "1": "Starting client on address {0}",
+    "2": "Unrecognized message.",
+    "3": "Server did not respond.",
+    "4": "Already connected.",
+    "5": "Not connected.",
+    "6": "Not game creator.",
+    "7": "Game already in progress.",
+    "8": "Game not in progress."
+  },
+  "RCServerGame": {
+    "1": "Game {0} with {1} players was idle for {2} seconds, ending",
+    "2": "{0} (AI)",
+    "3": "{0} join requests for game {1} timed out.",
+    "4": "Game {0} was started.",
+    "5": "Received start game for an already started game from {0}.",
+    "6": "Received start game from a non-creator player at {0}.",
+    "7": "Received PlayerOrdersMessage during countdown time (tick {0}) from player at {1}.",
+    "8": "State desync detected in game {0} at step {1}, Hash1={2}, Hash2={3}",
+    "9": "Player {0} at {1} ({2}, {3}) left game {4}",
+    "10": "Game {0} ended ({1})",
+    "11": "Not enough stored TickMessages for received GameState to process JoinGameMessage",
+    "12": "Player {0} at {1} ({2}, {3}) joined game {4} as player {5} at Tick {6}, State StepIndex {7}, State size {8} bytes"
+  },
+  "RCIpLocationManager": {
+    "1": "Cleaned up {0} cached location(s), {1} remaining",
+    "2": "Location query for {0} returned {1}"
+  },
+  "RCServersManager": {
+    "1": "Unable to start server discovery. Reason: {0}",
+    "2": "Servers DNS query completed: ",
+    "3": "Unrecognized message."
+  },
+  "RCNamesManager": {
+    "1": "Name too short, must have at least 3 characters.",
+    "2": "Name too long, must have at most 16 characters.",
+    "3": "Name can contain letters, numbers and spaces only.",
+    "4": "Too many (> 3) capital letters.",
+    "5": "Name must not start or end with a space.",
+    "6": "Name is invalid, please try another one.",
+    "7": "Set your nickname",
+    "8": "INVALID NAME"
   }
 }

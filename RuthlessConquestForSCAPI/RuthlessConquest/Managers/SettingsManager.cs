@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Xml.Linq;
@@ -10,20 +9,14 @@ using XmlUtilities;
 
 namespace RuthlessConquest {
     public static class SettingsManager {
-        public const string m_settingsFileName = "app:/doc/RCSettings.xml";
-
+        //public const string m_settingsFileName = "app:/doc/RCSettings.xml";
         public static Faction publicFaction;
-
         public static float publicDefaultFleetStrength;
-
         public static float publicMusicVolume;
-
         public static float publicSfxVolume;
 
         public static Version LastLaunchedVersion { get; set; }
-
         public static string PlayerName { get; set; }
-
         public static Guid PlayerGuid { get; set; }
 
         public static Faction Faction {
@@ -37,11 +30,8 @@ namespace RuthlessConquest {
         }
 
         public static bool ShowFlags { get; set; }
-
         public static bool DontShowInstructions { get; set; }
-
         public static bool InstructionsShown { get; set; }
-
         public static int LastColorScheme { get; set; }
 
         public static float MusicVolume {
@@ -55,31 +45,18 @@ namespace RuthlessConquest {
         }
 
         public static int PresentationInterval { get; set; }
-
         public static float MinimumHoldDuration { get; set; }
-
         public static float MinimumDragDistance { get; set; }
-
         public static float GamepadDeadZone { get; set; }
-
         public static float GamepadCursorSpeed { get; set; }
-
         public static string MotdUpdateUrl { get; set; }
-
         public static string MotdBackupUpdateUrl { get; set; }
-
         public static bool MotdUseBackupUrl { get; set; }
-
         public static double MotdUpdatePeriodHours { get; set; }
-
         public static DateTime MotdLastUpdateTime { get; set; }
-
         public static string MotdLastDownloadedData { get; set; }
-
         public static bool DisplayFpsCounter { get; set; }
-
         public static bool DisplayFpsRibbon { get; set; }
-
         public static bool UpsideDownLayout { get; set; }
 
         public static void Initialize() {
@@ -99,46 +76,46 @@ namespace RuthlessConquest {
             MotdUpdatePeriodHours = 12.0;
             MotdLastUpdateTime = DateTime.MinValue;
             MotdLastDownloadedData = string.Empty;
-            LoadSettings();
+            //LoadSettings();
             MinimumHoldDuration = 0.3f;
             MinimumDragDistance = 15f;
-            Window.Deactivated += SaveSettings;
+            //Window.Deactivated += SaveSettings;
         }
 
-        public static void LoadSettings() {
+        public static void LoadSettings(XElement xElement) {
             try {
-                if (!Storage.FileExists(m_settingsFileName)) {
-                    return;
-                }
-                using (Stream stream = Storage.OpenFile(m_settingsFileName, OpenFileMode.Read)) {
-                    foreach (XElement item in XmlUtils.LoadXmlFromStream(stream, null, true).Elements()) {
-                        string name = "<unknown>";
-                        try {
-                            name = XmlUtils.GetAttributeValue<string>(item, "Name");
-                            string attributeValue = XmlUtils.GetAttributeValue<string>(item, "Value");
-                            PropertyInfo propertyInfo = (from pi in typeof(SettingsManager).GetRuntimeProperties()
-                                where pi.Name == name && pi.GetMethod.IsStatic && pi.GetMethod.IsPublic && pi.SetMethod.IsPublic
-                                select pi).FirstOrDefault();
-                            if (propertyInfo != null) {
-                                object value = HumanReadableConverter.ConvertFromString(propertyInfo.PropertyType, attributeValue);
-                                propertyInfo.SetValue(null, value, null);
-                            }
-                        }
-                        catch (Exception ex) {
-                            Log.Warning($"Setting \"{name}\" could not be loaded. Reason: {ex.Message}");
+                //if (!Storage.FileExists(m_settingsFileName)) {
+                //return;
+                //}
+                //using (Stream stream = Storage.OpenFile(m_settingsFileName, OpenFileMode.Read)) {
+                foreach (XElement item in xElement.Elements()) {
+                    string name = "<unknown>";
+                    try {
+                        name = XmlUtils.GetAttributeValue<string>(item, "Name");
+                        string attributeValue = XmlUtils.GetAttributeValue<string>(item, "Value");
+                        PropertyInfo propertyInfo = (from pi in typeof(SettingsManager).GetRuntimeProperties()
+                            where pi.Name == name && pi.GetMethod.IsStatic && pi.GetMethod.IsPublic && pi.SetMethod.IsPublic
+                            select pi).FirstOrDefault();
+                        if (propertyInfo != null) {
+                            object value = HumanReadableConverter.ConvertFromString(propertyInfo.PropertyType, attributeValue);
+                            propertyInfo.SetValue(null, value, null);
                         }
                     }
+                    catch (Exception ex) {
+                        Log.Warning($"Setting \"{name}\" could not be loaded. Reason: {ex.Message}");
+                    }
                 }
-                Log.Information("Loaded settings.");
+                //}
+                //Log.Information("Loaded settings.");
             }
             catch (Exception e) {
                 ExceptionManager.ReportExceptionToUser("Loading settings failed.", e);
             }
         }
 
-        public static void SaveSettings() {
+        public static void SaveSettings(XElement xElement) {
             try {
-                XElement xElement = new("Settings");
+                //XElement xElement = new("Settings");
                 foreach (PropertyInfo item in from pi in typeof(SettingsManager).GetRuntimeProperties()
                     where pi.GetMethod.IsStatic && pi.GetMethod.IsPublic && pi.SetMethod.IsPublic
                     select pi) {
@@ -152,10 +129,10 @@ namespace RuthlessConquest {
                         Log.Warning($"Setting \"{item.Name}\" could not be saved. Reason: {ex.Message}");
                     }
                 }
-                using (Stream stream = Storage.OpenFile(m_settingsFileName, OpenFileMode.Create)) {
-                    XmlUtils.SaveXmlToStream(xElement, stream, null, true);
-                }
-                Log.Information("Saved settings");
+                //using (Stream stream = Storage.OpenFile(m_settingsFileName, OpenFileMode.Create)) {
+                //XmlUtils.SaveXmlToStream(xElement, stream, null, true);
+                //}
+                //Log.Information("Saved settings");
             }
             catch (Exception e) {
                 ExceptionManager.ReportExceptionToUser("Saving settings failed.", e);

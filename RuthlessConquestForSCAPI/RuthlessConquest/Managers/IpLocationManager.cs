@@ -15,9 +15,8 @@ namespace RuthlessConquest {
         }
 
         public static Dictionary<IPAddress, Location> LocationsByAddress = new();
-
         public static double LastCleanupTime;
-
+        public const string fName = "RCIpLocationManager";
         public static Texture2D GetFlagTexture(string countryCode) => ContentManager.Get<Texture2D>("RCTextures/Flags/" + countryCode, null, false);
 
         public static string GetCountryCode(IPAddress address) {
@@ -35,7 +34,7 @@ namespace RuthlessConquest {
                         }
                     }
                     if (num > 0) {
-                        Log.Information($"Cleaned up {num} cached location(s), {LocationsByAddress.Count} remaining");
+                        Log.Information(string.Format(LanguageControl.Get(fName, "1"), num, LocationsByAddress.Count));
                     }
                 }
                 if (!LocationsByAddress.TryGetValue(address, out Location location)) {
@@ -59,7 +58,7 @@ namespace RuthlessConquest {
                         string @string = Encoding.UTF8.GetString(bytes);
                         if (@string.Length == 2) {
                             location.Country = @string;
-                            Log.Information($"Location query for {address} returned {@string}");
+                            Log.Information(string.Format(LanguageControl.Get(fName, "2"), address, @string));
                         }
                     },
                     delegate { }

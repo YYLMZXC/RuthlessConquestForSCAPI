@@ -32,7 +32,7 @@ namespace Game {
         }
 
         public static void InitializeRC() {
-            RuthlessConquest.SettingsManager.Initialize();
+            //RuthlessConquest.SettingsManager.Initialize();
             RuthlessConquest.AnalyticsManager.Initialize();
             RuthlessConquest.VersionsManager.Initialize();
             RuthlessConquest.Colors.InitializeColorScheme();

@@ -49,9 +49,6 @@
         </None>
     </ItemGroup>
     <ItemGroup>
-      <Folder Include="RuthlessConquest\Abandoned\" />
-    </ItemGroup>
-    <ItemGroup>
       <EmbeddedResource Remove="Assets\RCDialogs\**" />
     </ItemGroup>
 </Project>

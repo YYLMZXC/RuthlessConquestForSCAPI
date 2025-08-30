@@ -4,47 +4,30 @@ using System.Linq;
 using System.Net;
 using Comms;
 using Engine;
+using Game;
 
 namespace RuthlessConquest {
     public class ServerGame {
         public static int NextGameId;
-
         public Server Server;
-
         public double NextGameStateRequestTime;
-
         public int NextGameStateRequestPlayer;
-
         public double NextGameImageRequestTime;
-
         public double NextPlayerLocationsSendTime;
-
         public int NextGameImageRequestPlayer;
-
         public bool PlayersChanged = true;
-
         public double LastActivityTime;
-
         public DynamicArray<TickMessage> TickMessages = new();
-
         public DynamicArray<JoinGameMessage> JoinGameMessages = new();
-
         public SortedDictionary<int, uint> StateHashes = new();
-
         public SortedDictionary<int, object> States = new();
-
         public int GameId;
-
+        public const string fName = "RCServerGame";
         public GameCreationParameters CreationParameters { get; }
-
         public DynamicArray<ServerHumanPlayer> Players { get; } = new();
-
         public int Tick { get; set; }
-
         public int GameStartTick { get; set; } = -1;
-
         public GameImage GameImage { get; set; }
-
         public bool DesyncDetected { get; set; }
 
         public ServerGame(Server server, CreateGameMessage message, PeerData peerData) {
@@ -70,7 +53,7 @@ namespace RuthlessConquest {
             double time = Time.RealTime;
             double num = time - LastActivityTime;
             if (num > 600.0) {
-                Log.Information($"Game {GameId} with {Players.Count} players was idle for {num:0} seconds, ending");
+                Log.Information(string.Format(LanguageControl.Get(fName, "1"), GameId, Players.Count, num.ToString("0")));
                 EndGame();
                 return;
             }
@@ -96,7 +79,7 @@ namespace RuthlessConquest {
                             new PlayerDescription {
                                 Faction = faction,
                                 Type = playerType,
-                                Name = Player.GetPlayerTypeName(playerType) + " (AI)",
+                                Name = string.Format(LanguageControl.Get(fName, "2"), Player.GetPlayerTypeName(playerType)),
                                 Guid = new Guid(
                                     (int)faction,
                                     0,
@@ -139,7 +122,7 @@ namespace RuthlessConquest {
                 }
                 int num2 = JoinGameMessages.RemoveAll(m => time > m.ReceiveTime + Server.Peer.Settings.ConnectTimeOut);
                 if (num2 > 0) {
-                    Log.Warning($"{num2} join requests for game {GameId} timed out.");
+                    Log.Warning(string.Format(LanguageControl.Get(fName, "3"), num2, GameId));
                 }
             }
             if (time >= NextGameImageRequestTime
@@ -175,12 +158,12 @@ namespace RuthlessConquest {
             if (player.IsGameCreator) {
                 if (GameStartTick < 0) {
                     GameStartTick = Tick;
-                    Log.Information($"Game {player.Game.GameId} was started.");
+                    Log.Information(string.Format(LanguageControl.Get(fName, "4"), player.Game.GameId));
                     return;
                 }
-                throw new ProtocolViolationException($"Received start game for an already started game from {player.PeerData.Address}.");
+                throw new ProtocolViolationException(string.Format(LanguageControl.Get(fName, "5"), player.PeerData.Address));
             }
-            throw new ProtocolViolationException($"Received start game from a non-creator player at {player.PeerData.Address}.");
+            throw new ProtocolViolationException(string.Format(LanguageControl.Get(fName, "6"), player.PeerData.Address));
         }
 
         public void Handle(PlayerOrdersMessage message, ServerHumanPlayer player) {
@@ -189,9 +172,7 @@ namespace RuthlessConquest {
                 LastActivityTime = Time.RealTime;
                 return;
             }
-            throw new ProtocolViolationException(
-                $"Received PlayerOrdersMessage during countdown time (tick {Tick}) from player at {player.PeerData.Address}."
-            );
+            throw new ProtocolViolationException(string.Format(LanguageControl.Get(fName, "7"), Tick, player.PeerData.Address));
         }
 
         public void Handle(GameImageMessage message, ServerHumanPlayer player) {
@@ -212,9 +193,7 @@ namespace RuthlessConquest {
             if (player.Game.StateHashes.TryGetValue(message.StepIndex, out uint value)) {
                 if (message.StateHash != value) {
                     DesyncDetected = true;
-                    Log.Warning(
-                        $"State desync detected in game {player.Game.GameId} at step {message.StepIndex}, Hash1={message.StateHash}, Hash2={value}"
-                    );
+                    Log.Warning(string.Format(LanguageControl.Get(fName, "8"), player.Game.GameId, message.StepIndex, message.StateHash, value));
                 }
             }
             else {
@@ -223,7 +202,9 @@ namespace RuthlessConquest {
         }
 
         public void HandleDisconnect(ServerHumanPlayer player) {
-            Log.Information($"Player {player.Name} at {player.PeerData.Address} ({player.Platform}, {player.Version}) left game {GameId}");
+            Log.Information(
+                string.Format(LanguageControl.Get(fName, "9"), player.Name, player.PeerData.Address, player.Platform, player.Version, GameId)
+            );
             PlayersChanged = true;
             LastActivityTime = Time.RealTime;
             Players.Remove(player);
@@ -239,7 +220,7 @@ namespace RuthlessConquest {
                 Server.Peer.DisconnectPeer(serverHumanPlayer.PeerData);
             }
             Server.Games.Remove(this);
-            Log.Information($"Game {GameId} ended ({Server.GetStatsString()})");
+            Log.Information(string.Format(LanguageControl.Get(fName, "10"), GameId, Server.GetStatsString()));
         }
 
         public void ProcessJoinGameMessage(JoinGameMessage message, GameState gameState, DynamicArray<Faction> nonDefeatedFactions) {
@@ -248,7 +229,7 @@ namespace RuthlessConquest {
                 DynamicArray<TickMessage> dynamicArray = TickMessages.Where(m => m.Tick >= minimumTick).ToDynamicArray();
                 if (gameState.StepIndex > 0
                     && (dynamicArray.Count == 0 || dynamicArray[0].Tick != minimumTick)) {
-                    Log.Warning("Not enough stored TickMessages for received GameState to process JoinGameMessage");
+                    Log.Warning(LanguageControl.Get(fName, "11"));
                     return;
                 }
                 Faction faction = FindFactionForPlayer(message.PreferredFaction, nonDefeatedFactions);
@@ -271,7 +252,18 @@ namespace RuthlessConquest {
                     Message.Write(new GameJoinedMessage { GameState = gameState, TickMessages = dynamicArray })
                 );
                 Log.Information(
-                    $"Player {message.PlayerName} at {message.Sender.Address} ({message.PlayerPlatform}, {message.ReceivedVersion}) joined game {GameId} as player {faction} at Tick {Tick}, State StepIndex {gameState.StepIndex}, State size {gameState.CalculateSize()} bytes"
+                    string.Format(
+                        LanguageControl.Get(fName, "12"),
+                        message.PlayerName,
+                        message.Sender.Address,
+                        message.PlayerPlatform,
+                        message.ReceivedVersion,
+                        GameId,
+                        faction,
+                        Tick,
+                        gameState.StepIndex,
+                        gameState.CalculateSize()
+                    )
                 );
             }
             else {

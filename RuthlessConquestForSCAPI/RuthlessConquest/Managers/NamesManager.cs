@@ -9,15 +9,12 @@ using Game;
 namespace RuthlessConquest {
     public static class NamesManager {
         public static Random Random = new(0);
+        public const string fName = "RCNamesManager";
 
         public static string[] Prefixes = Names.Prefixes.Replace("\r", "").Split('\n');
-
         public static string[] Adjectives = Names.Adjectives.Replace("\r", "").Split('\n');
-
         public static string[] Nouns = Names.Nouns.Replace("\r", "").Split('\n');
-
         public static string[] Forbidden = Names.Forbidden.Replace("\r", "").Split('\n');
-
         public static string[] ForbiddenAnywhere = Names.ForbiddenAnywhere.Replace("\r", "").Split('\n');
 
         public static string GenerateName(int seed) {
@@ -46,37 +43,37 @@ namespace RuthlessConquest {
             }
             if (name == null
                 || name.Length < 3) {
-                return "Name too short, must have at least 3 characters.";
+                return LanguageControl.Get(fName, "1");
             }
             if (name.Length > 16) {
-                return "Name too long, must have at most 16 characters.";
+                return LanguageControl.Get(fName, "2");
             }
-            if (name.Count(c => char.IsLetterOrDigit(c) || c == ' ') != name.Length) {
-                return "Name can contain letters, numbers and spaces only.";
-            }
+            //if (name.Count(c => char.IsLetterOrDigit(c) || c == ' ') != name.Length) {
+            //return LanguageControl.Get(fName, "3");
+            //}
             if (name.Count(c => char.IsUpper(c)) > 3) {
-                return "Too many capital letters.";
+                return LanguageControl.Get(fName, "4");
             }
             if (name.StartsWith(" ")
                 || name.EndsWith(" ")) {
-                return "Name must not start or end with a space.";
+                return LanguageControl.Get(fName, "5");
             }
             string nameLower = name.ToLower();
             string nameLowerNoSpaces = nameLower.Replace(" ", "");
             if (Forbidden.Contains(nameLower)) {
-                return "Name is invalid, please try another one.";
+                return LanguageControl.Get(fName, "6");
             }
             if (Forbidden.Contains(nameLowerNoSpaces)) {
-                return "Name is invalid, please try another one.";
+                return LanguageControl.Get(fName, "6");
             }
             if (ForbiddenAnywhere.Any(f => nameLower.Contains(f))) {
-                return "Name is invalid, please try another one.";
+                return LanguageControl.Get(fName, "6");
             }
             if (ForbiddenAnywhere.Any(f => nameLowerNoSpaces.Contains(f))) {
-                return "Name is invalid, please try another one.";
+                return LanguageControl.Get(fName, "6");
             }
             if (nameLower.Split(' ').Any(w => Forbidden.Contains(w))) {
-                return "Name is invalid, please try another one.";
+                return LanguageControl.Get(fName, "6");
             }
             return null;
         }
@@ -86,7 +83,7 @@ namespace RuthlessConquest {
             DialogsManager.ShowDialog(
                 parentWidget,
                 new TextBoxDialog(
-                    "Set your nickname",
+                    LanguageControl.Get(fName, "7"),
                     text,
                     16,
                     delegate(string s) {
@@ -155,7 +152,10 @@ namespace RuthlessConquest {
                                 }
                                 string text2 = ValidatePlayerName(s);
                                 if (text2 != null) {
-                                    DialogsManager.ShowDialog(parentWidget, new MessageDialog("INVALID NAME", text2, LanguageControl.Ok, null, null));
+                                    DialogsManager.ShowDialog(
+                                        parentWidget,
+                                        new MessageDialog(LanguageControl.Get(fName, "8"), text2, LanguageControl.Ok, null, null)
+                                    );
                                 }
                                 else {
                                     SettingsManager.PlayerName = s;
