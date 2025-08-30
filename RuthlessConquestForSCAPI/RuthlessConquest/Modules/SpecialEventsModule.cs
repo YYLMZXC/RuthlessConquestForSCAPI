@@ -70,7 +70,7 @@ namespace RuthlessConquest {
             foreach (Planet item in dynamicArray2) {
                 ShipsModule.SendOutsideShips(Faction.Neutral, item, num5 / dynamicArray2.Count);
             }
-            Game.Screen.AliensAttackMessageWidget.SetMessage(LanguageControl.Get(fName, "2"));
+            Game.Screen.AliensAttackMessageWidget.SetMessage(LanguageControl.Get(fName, "1"));
             AudioManager.PlaySound(Sounds.Aliens, false);
         }
 
@@ -94,7 +94,7 @@ namespace RuthlessConquest {
                 int z = Game.CreationParameters.ReinforcementsFactors.Z;
                 int shipsCount = MathUtils.Clamp(num2 + num3 + z, 150, 700);
                 ShipsModule.SendOutsideShips(faction, destination, shipsCount);
-                Game.Screen.ReinforcementsMessageWidget.SetMessage(faction, LanguageControl.Get(fName, "1"));
+                Game.Screen.ReinforcementsMessageWidget.SetMessage(faction, LanguageControl.Get(fName, "2"));
                 AudioManager.PlaySound(Sounds.Reinforcements, false);
             }
         }

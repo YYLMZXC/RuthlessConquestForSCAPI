@@ -7,6 +7,7 @@ namespace Game {
             ModsManager.RegisterHook("PlayInGameMusic", this);
             ModsManager.RegisterHook("LoadSettings", this);
             ModsManager.RegisterHook("SaveSettings", this);
+            RuthlessConquest.SettingsManager.Initialize();
         }
 
         public override void OnMainMenuScreenCreated(MainMenuScreen mainMenuScreen, StackPanelWidget leftBottomBar, StackPanelWidget rightBottomBar) {
@@ -21,7 +22,6 @@ namespace Game {
         }
 
         public override void LoadSettings(XElement xElement) {
-            RuthlessConquest.SettingsManager.Initialize();
             RuthlessConquest.SettingsManager.LoadSettings(xElement);
         }
 

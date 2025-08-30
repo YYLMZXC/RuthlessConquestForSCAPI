@@ -140,7 +140,8 @@ namespace RuthlessConquest {
                     );
                 }
             }
-            if (Input.Back) {
+            if (Input.Back
+                || (Input.Tap.HasValue && !HitTest(Input.Tap.Value))) {
                 DialogHidden();
                 DialogsManager.HideDialog(this);
             }

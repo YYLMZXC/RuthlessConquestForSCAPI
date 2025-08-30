@@ -5,7 +5,8 @@ using Game;
 namespace RuthlessConquest {
     public class CreditsScreen : Screen {
         public ButtonWidget OkButton;
-        public RectangleWidget[] Rectangles = new RectangleWidget[7];
+
+        //public RectangleWidget[] Rectangles = new RectangleWidget[7];
         public ClickableWidget ClickableWidget1;
         public ClickableWidget ClickableWidget2;
         public ClickableWidget ClickableWidget3;
@@ -144,14 +145,14 @@ namespace RuthlessConquest {
         }
 
         public override void Update() {
-            for (int i = 0; i < Rectangles.Length; i++) {
-                if (Rectangles[i] != null) {
-                    float x = (float)MathUtils.Remainder(Time.RealTime, 10000.0) + i * 1000;
-                    Rectangles[i].RenderTransform = Matrix.CreateTranslation(new Vector3(-Rectangles[i].ActualSize / 2f, 0f))
-                        * Matrix.CreateRotationZ(6.28f * SimplexNoise.OctavedNoise(x, 0.25f, 4, 2f, 0.5f) + 3.14f)
-                        * Matrix.CreateTranslation(new Vector3(Rectangles[i].ActualSize / 2f, 0f));
-                }
-            }
+            //for (int i = 0; i < Rectangles.Length; i++) {
+            //if (Rectangles[i] != null) {
+            //float x = (float)MathUtils.Remainder(Time.RealTime, 10000.0) + i * 1000;
+            //Rectangles[i].RenderTransform = Matrix.CreateTranslation(new Vector3(-Rectangles[i].ActualSize / 2f, 0f))
+            //* Matrix.CreateRotationZ(6.28f * SimplexNoise.OctavedNoise(x, 0.25f, 4, 2f, 0.5f) + 3.14f)
+            //* Matrix.CreateTranslation(new Vector3(Rectangles[i].ActualSize / 2f, 0f));
+            //}
+            //}
             if (ClickableWidget1 != null
                 && ClickableWidget1.IsClicked) {
                 switch (VersionsManager.Platform) {

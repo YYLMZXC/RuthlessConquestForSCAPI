@@ -25,7 +25,13 @@ namespace RuthlessConquest {
                 new Message {
                     CreationTime = Time.FrameStartTime,
                     Color = color,
-                    LabelWidget = new LabelWidget { FontScale = 0.75f, Text = text, TextAnchor = TextAnchor.HorizontalCenter, DropShadow = true }
+                    LabelWidget = new LabelWidget {
+                        FontScale = 0.75f,
+                        Text = text,
+                        TextAnchor = TextAnchor.HorizontalCenter,
+                        DropShadow = true,
+                        HorizontalAlignment = WidgetAlignment.Center
+                    }
                 }
             );
             if (playSound) {

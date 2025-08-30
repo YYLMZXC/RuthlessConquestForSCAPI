@@ -94,7 +94,12 @@ namespace RuthlessConquest {
                         name = XmlUtils.GetAttributeValue<string>(item, "Name");
                         string attributeValue = XmlUtils.GetAttributeValue<string>(item, "Value");
                         PropertyInfo propertyInfo = (from pi in typeof(SettingsManager).GetRuntimeProperties()
-                            where pi.Name == name && pi.GetMethod.IsStatic && pi.GetMethod.IsPublic && pi.SetMethod.IsPublic
+                            where pi.Name == name
+                                && pi.GetMethod != null
+                                && pi.GetMethod.IsStatic
+                                && pi.GetMethod.IsPublic
+                                && pi.SetMethod != null
+                                && pi.SetMethod.IsPublic
                             select pi).FirstOrDefault();
                         if (propertyInfo != null) {
                             object value = HumanReadableConverter.ConvertFromString(propertyInfo.PropertyType, attributeValue);
@@ -117,7 +122,7 @@ namespace RuthlessConquest {
             try {
                 //XElement xElement = new("Settings");
                 foreach (PropertyInfo item in from pi in typeof(SettingsManager).GetRuntimeProperties()
-                    where pi.GetMethod.IsStatic && pi.GetMethod.IsPublic && pi.SetMethod.IsPublic
+                    where pi.GetMethod != null && pi.GetMethod.IsStatic && pi.GetMethod.IsPublic && pi.SetMethod != null && pi.SetMethod.IsPublic
                     select pi) {
                     try {
                         string value = HumanReadableConverter.ConvertToString(item.GetValue(null, null));

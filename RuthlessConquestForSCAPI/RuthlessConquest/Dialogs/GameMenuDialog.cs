@@ -204,7 +204,8 @@ namespace RuthlessConquest {
             if (NoMoreWidget.IsClicked) {
                 SettingsManager.DontShowInstructions = NoMoreWidget.IsChecked;
             }
-            if (ResumeWidget.IsClicked
+            if (Input.Back
+                || ResumeWidget.IsClicked
                 || (Input.Tap.HasValue && !HitTest(Input.Tap.Value))) {
                 Dismiss(false);
             }
