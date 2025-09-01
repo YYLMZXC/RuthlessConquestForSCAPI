@@ -13,6 +13,7 @@ namespace RuthlessConquest {
         public SliderWidget MusicSlider;
         public ButtonWidget BackButton;
         public ButtonWidget ResetButton;
+        public ButtonWidget FeedbackButton;
         public const string fName = "RCSettingsScreen";
 
         public SettingsScreen() {
@@ -188,6 +189,26 @@ namespace RuthlessConquest {
             };
             obj20.Children.Add(ResetButton);
             panel2.Children.Add(obj20);
+            UniformSpacingPanelWidget obj21 = new() {
+                Margin = new Vector2(0f, 3f),
+                Children = {
+                    new LabelWidget {
+                        Text = LanguageControl.Get(fName, "14"),
+                        HorizontalAlignment = WidgetAlignment.Far,
+                        VerticalAlignment = WidgetAlignment.Center,
+                        Margin = new Vector2(20f, 0f)
+                    }
+                }
+            };
+            FeedbackButton = new BevelledButtonWidget {
+                Text = LanguageControl.Get(fName, "15"),
+                Margin = new Vector2(20f, 0f),
+                HorizontalAlignment = WidgetAlignment.Near,
+                VerticalAlignment = WidgetAlignment.Center,
+                Size = new Vector2(float.PositiveInfinity, 60f)
+            };
+            obj21.Children.Add(FeedbackButton);
+            panel2.Children.Add(obj21);
             scrollPanel.Children.Add(panel2);
             obj3.Children.Add(scrollPanel);
             panel1.Children.Add(obj3);
@@ -248,6 +269,9 @@ namespace RuthlessConquest {
                         }
                     )
                 );
+            }
+            if (FeedbackButton.IsClicked) {
+                WebBrowserManager.LaunchBrowser("https://gitee.com/Xiaofengdizhu/RuthlessConquestForSCAPI/issues");
             }
             if (BackButton.IsClicked) {
                 ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);

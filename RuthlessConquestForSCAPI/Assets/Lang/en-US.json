@@ -7,7 +7,8 @@
     "5": "Copyright 2018-2022  ",
     "6": "Candy Rufus Games",
     "7": "  Version ",
-    "8": "Do you want a quick practice against the AI first?"
+    "8": "Do you want a quick practice against the AI first?",
+    "9": "The Source Code Repository of This Mod: "
   },
   "RCPracticeSetupScreen": {
     "1": "Set practice options:",
@@ -65,7 +66,9 @@
     "10": "{0} addresses",
     "11": "RESET ALL SETTINGS",
     "12": "Reset",
-    "13": "Are you sure to reset all settings?"
+    "13": "Are you sure to reset all settings?",
+    "14": "FEEDBACK THIS MOD ISSUES",
+    "15": "Feedback"
   },
   "RCCreditsScreen": {
     "1": "RUTHLESS CONQUEST",

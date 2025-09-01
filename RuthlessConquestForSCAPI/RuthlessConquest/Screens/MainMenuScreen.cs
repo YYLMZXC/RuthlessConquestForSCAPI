@@ -60,17 +60,36 @@ namespace RuthlessConquest {
             panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, float.PositiveInfinity) });
             panel1.Children.Add(
                 new StackPanelWidget {
+                    Direction = LayoutDirection.Vertical,
                     HorizontalAlignment = WidgetAlignment.Center,
                     Children = {
-                        new LabelWidget { Text = LanguageControl.Get(fName, "5"), FontScale = 0.75f },
-                        new LinkWidget {
-                            Text = LanguageControl.Get(fName, "6"),
-                            Url = "https://kaalus.wordpress.com",
-                            IsEnabled = false,
-                            Color = Colors.High,
-                            FontScale = 0.75f
+                        new StackPanelWidget {
+                            HorizontalAlignment = WidgetAlignment.Center,
+                            Children = {
+                                new LabelWidget { Text = LanguageControl.Get(fName, "5"), FontScale = 0.75f },
+                                new LinkWidget {
+                                    Text = LanguageControl.Get(fName, "6"),
+                                    Url = "https://kaalus.wordpress.com",
+                                    IsEnabled = false,
+                                    Color = Colors.High,
+                                    FontScale = 0.75f
+                                },
+                                new LabelWidget { Text = LanguageControl.Get(fName, "7") + VersionsManager.Version, FontScale = 0.75f }
+                            }
                         },
-                        new LabelWidget { Text = LanguageControl.Get(fName, "7") + VersionsManager.Version, FontScale = 0.75f }
+                        new StackPanelWidget {
+                            HorizontalAlignment = WidgetAlignment.Center,
+                            Children = {
+                                new LabelWidget { Text = LanguageControl.Get(fName, "9"), FontScale = 0.75f },
+                                new LinkWidget {
+                                    Text = "Xiaofengdizhu/RuthlessConquestForSCAPI",
+                                    Url = "https://gitee.com/Xiaofengdizhu/RuthlessConquestForSCAPI/",
+                                    IsEnabled = false,
+                                    Color = Colors.High,
+                                    FontScale = 0.75f
+                                }
+                            }
+                        }
                     }
                 }
             );
