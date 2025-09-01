@@ -11,7 +11,7 @@ using Game;
 namespace RuthlessConquest {
     public static class ServersManager {
         public static Peer Peer;
-        public static List<IPEndPoint> ServerAddresses = [];
+        public static Dictionary<IPEndPoint, string> ServerAddresses = [];
         public static double LastLocalDiscoveryTime = double.MinValue;
         public static double LastInternetDiscoveryTime = double.MinValue;
         public static double LocalDiscoveryPeriod;
@@ -73,12 +73,12 @@ namespace RuthlessConquest {
             lock (ServerAddresses) {
                 _ = Time.RealTime;
                 if (ServerAddresses.Count == 0) {
-                    Task<List<IPEndPoint>>[] array = new Task<List<IPEndPoint>>[SettingsManager.LobbyServers.Count];
+                    Task<HashSet<IPEndPoint>>[] array = new Task<HashSet<IPEndPoint>>[SettingsManager.LobbyServers.Count];
                     for (int i = 0; i < SettingsManager.LobbyServers.Count; i++) {
                         string name = SettingsManager.LobbyServers[i];
                         array[i] = Task.Run(
                             delegate {
-                                List<IPEndPoint> list = [];
+                                HashSet<IPEndPoint> list = [];
                                 try {
                                     IPAddress[] addressList = Dns.GetHostEntry(name).AddressList;
                                     foreach (IPAddress iPAddress in addressList) {
@@ -95,12 +95,20 @@ namespace RuthlessConquest {
                             }
                         );
                     }
-                    Task[] tasks = array;
-                    Task.WaitAll(tasks, 5000);
-                    ServerAddresses = array.Select(t => t.Result).SelectMany(l => l).ToList();
+                    Task.WaitAll(array.Cast<Task>().ToArray(), 5000);
+                    for (int i = 0; i < array.Length; i++) {
+                        Task<HashSet<IPEndPoint>> task = array[i];
+                        if (task.IsCompleted) {
+                            HashSet<IPEndPoint> result = task.Result;
+                            string name = SettingsManager.LobbyServers[i];
+                            foreach (IPEndPoint endPoint in result) {
+                                ServerAddresses.Add(endPoint, name);
+                            }
+                        }
+                    }
                     Log.Information(LanguageControl.Get(fName, "2") + ServerAddresses.Aggregate("", (s, a) => s + a + " "));
                 }
-                return ServerAddresses.ToList();
+                return ServerAddresses.Keys.ToList();
             }
         }
 

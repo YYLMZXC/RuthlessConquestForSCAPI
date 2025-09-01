@@ -18,6 +18,7 @@ namespace RuthlessConquest {
         public Client Client;
         public double FirstUpdateTime;
         public GameCreationParameters CreationParameters;
+        public ServerDescription TargetServer;
         public const string fName = "RCConnectingDialog";
 
         public ConnectingDialog(GameDescription gameDescription, bool spectate) : base(
@@ -34,7 +35,10 @@ namespace RuthlessConquest {
             }
         }
 
-        public ConnectingDialog(GameCreationParameters creationParameters, GameType gameType) : base(null, null) {
+        public ConnectingDialog(GameCreationParameters creationParameters, GameType gameType, ServerDescription targetServer = null) : base(
+            null,
+            null
+        ) {
             try {
                 switch (gameType) {
                     case GameType.InProcess:
@@ -55,6 +59,7 @@ namespace RuthlessConquest {
                     case GameType.Internet:
                         LargeMessage = LanguageControl.Get(fName, "5");
                         CreationParameters = creationParameters;
+                        TargetServer = targetServer;
                         break;
                     default: throw new InvalidOperationException(LanguageControl.Get(fName, "6"));
                 }
@@ -121,26 +126,33 @@ namespace RuthlessConquest {
                     Server?.Dispose();
                 }
             }
-            else if (ServersManager.DiscoveredServers.Count > 0) {
-                if (Time.FrameStartTime > FirstUpdateTime + 1.0) {
-                    ServerDescription serverDescription = ServersManager.DiscoveredServers.OrderByDescending(s => 1000000.0 * s.Priority - s.Ping)
-                        .First();
-                    Client = new Client(false);
-                    Client.CreateGame(serverDescription.Address, CreationParameters);
-                    SmallMessage = string.Format(LanguageControl.Get(fName, "2"), serverDescription.Name);
-                }
-            }
-            else {
-                ServersManager.StartServerDiscovery(1.0);
-                if (Time.FrameStartTime > FirstUpdateTime + 6.0) {
-                    DialogsManager.HideDialog(this);
-                    if (!DialogsManager.Dialogs.Any(d => d is MessageDialog md && md.LargeLabelWidget.Text == LanguageControl.Get(fName, "10"))) {
-                        DialogsManager.ShowDialog(
-                            null,
-                            new MessageDialog(LanguageControl.Get(fName, "10"), LanguageControl.Get(fName, "11"), LanguageControl.Ok, null, null)
-                        );
+            else if (TargetServer == null) {
+                if (ServersManager.DiscoveredServers.Count > 0) {
+                    if (Time.FrameStartTime > FirstUpdateTime + 1.0) {
+                        ServerDescription serverDescription = ServersManager.DiscoveredServers.OrderByDescending(s => 1000000.0 * s.Priority - s.Ping)
+                            .First();
+                        Client = new Client(false);
+                        Client.CreateGame(serverDescription.Address, CreationParameters);
+                        SmallMessage = string.Format(LanguageControl.Get(fName, "2"), serverDescription.Name);
                     }
                 }
+                else {
+                    ServersManager.StartServerDiscovery(1.0);
+                    if (Time.FrameStartTime > FirstUpdateTime + 6.0) {
+                        DialogsManager.HideDialog(this);
+                        if (!DialogsManager.Dialogs.Any(d => d is MessageDialog md && md.LargeLabelWidget.Text == LanguageControl.Get(fName, "10"))) {
+                            DialogsManager.ShowDialog(
+                                null,
+                                new MessageDialog(LanguageControl.Get(fName, "10"), LanguageControl.Get(fName, "11"), LanguageControl.Ok, null, null)
+                            );
+                        }
+                    }
+                }
+            }
+            else if (Time.FrameStartTime > FirstUpdateTime + 1.0) {
+                Client = new Client(false);
+                Client.CreateGame(TargetServer.Address, CreationParameters);
+                SmallMessage = string.Format(LanguageControl.Get(fName, "2"), TargetServer.Name);
             }
             if (Input.Back
                 || (Input.Tap.HasValue && !HitTest(Input.Tap.Value))) {

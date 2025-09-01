@@ -185,11 +185,15 @@ namespace RuthlessConquest {
         public override void Enter(object[] parameters) {
             UpgradeDialogShown = false;
             GamesList.ClearItems();
-            ServersManager.StartServerDiscovery();
+            if (ScreensManager.m_animationData.OldScreen is not GameSetupScreen) {
+                ServersManager.StartServerDiscovery();
+            }
         }
 
         public override void Leave() {
-            ServersManager.StopServerDiscovery();
+            if (ScreensManager.m_animationData.NewScreen is not GameSetupScreen) {
+                ServersManager.StopServerDiscovery();
+            }
         }
 
         public override void Update() {

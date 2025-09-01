@@ -281,11 +281,15 @@ namespace RuthlessConquest {
         }
 
         public override void Enter(object[] parameters) {
-            ServersManager.StartServerDiscovery();
+            if (ScreensManager.m_animationData.OldScreen is not GameListScreen) {
+                ServersManager.StartServerDiscovery();
+            }
         }
 
         public override void Leave() {
-            ServersManager.StopServerDiscovery();
+            if (ScreensManager.m_animationData.NewScreen is not GameListScreen) {
+                ServersManager.StopServerDiscovery();
+            }
         }
 
         public override void Update() {
@@ -376,7 +380,8 @@ namespace RuthlessConquest {
                             AILevel
                         );
                         if (publicGameType == GameType.Internet) {
-                            DialogsManager.ShowDialog(null, new ConnectingDialog(creationParameters, ConnectingDialog.GameType.Internet));
+                            //DialogsManager.ShowDialog(null, new ConnectingDialog(creationParameters, ConnectingDialog.GameType.Internet));
+                            DialogsManager.ShowDialog(null, new SelectLobbyServerDialog(creationParameters));
                         }
                         else {
                             DialogsManager.ShowDialog(this, new ConnectingDialog(creationParameters, ConnectingDialog.GameType.Local));

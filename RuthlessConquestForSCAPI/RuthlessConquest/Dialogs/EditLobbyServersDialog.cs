@@ -7,14 +7,14 @@ namespace RuthlessConquest {
     public class EditLobbyServersDialog : Dialog {
         public const string fName = "RCEditLobbyServersDialog";
 
-        public class EditLobbyServerItem : CanvasWidget {
+        public class EditLobbyServerItemWidget : CanvasWidget {
             public TextBoxWidget TextBox;
             public ButtonWidget RemoveButton;
             public string Address;
-            public Action<EditLobbyServerItem> RemoveHandler;
+            public Action<EditLobbyServerItemWidget> RemoveHandler;
             public bool Valid;
 
-            public EditLobbyServerItem(string address, Action<EditLobbyServerItem> removeHandler) {
+            public EditLobbyServerItemWidget(string address, Action<EditLobbyServerItemWidget> removeHandler) {
                 Address = address;
                 RemoveHandler = removeHandler;
                 Size = new Vector2(480f, 54f);
@@ -123,20 +123,20 @@ namespace RuthlessConquest {
                 }
             );
             foreach (string lobbyServer in SettingsManager.LobbyServers) {
-                ServersList.AddChildren(new EditLobbyServerItem(lobbyServer, item => { ServersList.RemoveChildren(item); }));
+                ServersList.AddChildren(new EditLobbyServerItemWidget(lobbyServer, item => { ServersList.RemoveChildren(item); }));
             }
             ScrollPanel.ScrollPosition = 0f;
         }
 
         public override void Update() {
             if (AddButton.IsClicked) {
-                ServersList.AddChildren(new EditLobbyServerItem("", item => { ServersList.RemoveChildren(item); }));
+                ServersList.AddChildren(new EditLobbyServerItemWidget("", item => { ServersList.RemoveChildren(item); }));
                 ScrollPanel.ScrollPosition = ScrollPanel.m_scrollAreaLength;
             }
             if (OkButton.IsClicked) {
                 List<string> newLobbyServers = new();
                 foreach (Widget widget in ServersList.Children) {
-                    if (widget is EditLobbyServerItem item
+                    if (widget is EditLobbyServerItemWidget item
                         && item.Valid
                         && !newLobbyServers.Contains(item.Address)) {
                         newLobbyServers.Add(item.Address);

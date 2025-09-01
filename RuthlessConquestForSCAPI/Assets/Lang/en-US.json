@@ -285,5 +285,12 @@
     "6": "Name is invalid, please try another one.",
     "7": "Set your nickname",
     "8": "INVALID NAME"
+  },
+  "RCSelectLobbyServerDialog": {
+    "1": "Select Lobby Server",
+    "2": "Ping: /",
+    "3": "Ping: {0}ms",
+    "4": "Games: /",
+    "5": "Games: {0}"
   }
 }
