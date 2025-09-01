@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Xml.Linq;
@@ -32,6 +33,7 @@ namespace RuthlessConquest {
         public static bool ShowFlags { get; set; }
         public static bool DontShowInstructions { get; set; }
         public static bool InstructionsShown { get; set; }
+
         public static int LastColorScheme { get; set; }
 
         public static float MusicVolume {
@@ -59,6 +61,14 @@ namespace RuthlessConquest {
         public static bool DisplayFpsRibbon { get; set; }
         public static bool UpsideDownLayout { get; set; }
 
+        public static List<string> LobbyServers {
+            get => field;
+            set {
+                field = value;
+                ServersManager.StopServerDiscovery();
+            }
+        }
+
         public static void Initialize() {
             PlayerName = string.Empty;
             PlayerGuid = Guid.NewGuid();
@@ -79,6 +89,13 @@ namespace RuthlessConquest {
             //LoadSettings();
             MinimumHoldDuration = 0.3f;
             MinimumDragDistance = 15f;
+            LobbyServers = [
+                "ruthlessconquest.kaalus.com",
+                "ruthlessconquest1.kaalus.com",
+                "ruthlessconquest2.kaalus.com",
+                "ruthlessconquest3.kaalus.com",
+                "113.44.240.115"
+            ];
             //Window.Deactivated += SaveSettings;
         }
 

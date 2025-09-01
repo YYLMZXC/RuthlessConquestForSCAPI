@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using Engine;
 using Engine.Graphics;
 using Engine.Input;
@@ -13,7 +16,8 @@ namespace RuthlessConquest {
         public ButtonWidget PlayButton;
         public ButtonWidget SettingsButton;
         public ButtonWidget MoreGamesButton;
-        public BevelledButtonWidget SCEntryButton;
+        public ButtonWidget SwitchLanguageButton;
+        public ButtonWidget SCEntryButton;
         public const string fName = "RCMainMenuScreen";
 
         public MainMenuScreen() {
@@ -73,6 +77,30 @@ namespace RuthlessConquest {
             panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, 5f) });
             root[3] = panel1;
             Children.Add(root);
+            SwitchLanguageButton = new BevelledButtonWidget { Size = new Vector2(60f, 60f) };
+            SwitchLanguageButton.AddChildren(
+                new RectangleWidget {
+                    Size = new Vector2(28f, 28f),
+                    TextureLinearFilter = true,
+                    HorizontalAlignment = WidgetAlignment.Center,
+                    VerticalAlignment = WidgetAlignment.Center,
+                    Subtexture = ContentManager.Get<Subtexture>("Textures/Gui/Language"),
+                    OutlineColor = Color.Transparent,
+                    FillColor = Color.White,
+                    IsVisible = true,
+                    TextureAnisotropicFilter = true,
+                    BlendState = BlendState.NonPremultiplied
+                }
+            );
+            Children.Add(
+                new StackPanelWidget {
+                    Direction = LayoutDirection.Vertical,
+                    HorizontalAlignment = WidgetAlignment.Near,
+                    VerticalAlignment = WidgetAlignment.Far,
+                    Margin = new Vector2(8f, 8f),
+                    Children = { SwitchLanguageButton }
+                }
+            );
             SCEntryButton = new BevelledButtonWidget { Size = new Vector2(60f, 60f) };
             SCEntryButton.AddChildren(
                 new RectangleWidget {
@@ -141,6 +169,28 @@ namespace RuthlessConquest {
             }
             if (MoreGamesButton.IsClicked) {
                 ScreensManager.SwitchScreen("RCCredits");
+            }
+            if (SwitchLanguageButton.IsClicked) {
+                IOrderedEnumerable<KeyValuePair<string, CultureInfo>> sorted = LanguageControl.LanguageTypes.OrderBy(item => {
+                        if (item.Key == "en-US") {
+                            return 0;
+                        }
+                        if (item.Key == "zh-CN") {
+                            return 1;
+                        }
+                        return 2;
+                    }
+                );
+                DialogsManager.ShowDialog(
+                    null,
+                    new ListSelectionDialog(
+                        null,
+                        sorted,
+                        70f,
+                        item => ((KeyValuePair<string, CultureInfo>)item).Value.NativeName,
+                        delegate(object item) { LanguageControl.ChangeLanguage(((KeyValuePair<string, CultureInfo>)item).Key); }
+                    )
+                );
             }
             if (Input.Back
                 || SCEntryButton.IsClicked) {

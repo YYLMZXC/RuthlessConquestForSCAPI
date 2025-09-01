@@ -60,7 +60,12 @@
     "5": "SHOW PLAYER FLAGS",
     "6": "SFX VOLUME",
     "7": "MUSIC VOLUME",
-    "8": "<click to choose>"
+    "8": "<click to choose>",
+    "9": "LOBBY Servers",
+    "10": "{0} addresses",
+    "11": "RESET ALL SETTINGS",
+    "12": "Reset",
+    "13": "Are you sure to reset all settings?"
   },
   "RCCreditsScreen": {
     "1": "RUTHLESS CONQUEST",
@@ -185,6 +190,10 @@
     "4": "DISCONNECT",
     "5": "{0} (YOU)",
     "6": "EMPTY SLOT - {0}"
+  },
+  "RCEditLobbyServersDialog": {
+    "1": "Edit Lobby Servers",
+    "2": "Add"
   },
   "RCShipRangeName": [
     "Unknown",

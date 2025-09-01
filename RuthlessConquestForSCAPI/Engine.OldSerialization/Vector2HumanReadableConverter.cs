@@ -10,10 +10,7 @@ namespace Engine.OldSerialization {
 
         public object ConvertFromString(Type type, string data) {
             float[] array = HumanReadableConverter.ValuesListFromString<float>(',', data);
-            if (array.Length == 2) {
-                return new Vector2(array[0], array[1]);
-            }
-            throw new Exception();
+            return array.Length == 2 ? new Vector2(array[0], array[1]) : throw new Exception();
         }
     }
 }

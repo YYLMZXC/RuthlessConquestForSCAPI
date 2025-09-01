@@ -134,10 +134,12 @@ namespace RuthlessConquest {
                 ServersManager.StartServerDiscovery(1.0);
                 if (Time.FrameStartTime > FirstUpdateTime + 6.0) {
                     DialogsManager.HideDialog(this);
-                    DialogsManager.ShowDialog(
-                        null,
-                        new MessageDialog(LanguageControl.Get(fName, "10"), LanguageControl.Get(fName, "11"), LanguageControl.Ok, null, null)
-                    );
+                    if (!DialogsManager.Dialogs.Any(d => d is MessageDialog md && md.LargeLabelWidget.Text == LanguageControl.Get(fName, "10"))) {
+                        DialogsManager.ShowDialog(
+                            null,
+                            new MessageDialog(LanguageControl.Get(fName, "10"), LanguageControl.Get(fName, "11"), LanguageControl.Ok, null, null)
+                        );
+                    }
                 }
             }
             if (Input.Back

@@ -10,10 +10,6 @@ using Game;
 
 namespace RuthlessConquest {
     public static class ServersManager {
-        public static string[] ServerNames = [
-            "ruthlessconquest.kaalus.com", "ruthlessconquest1.kaalus.com", "ruthlessconquest2.kaalus.com", "ruthlessconquest3.kaalus.com"
-        ];
-
         public static Peer Peer;
         public static List<IPEndPoint> ServerAddresses = [];
         public static double LastLocalDiscoveryTime = double.MinValue;
@@ -77,11 +73,10 @@ namespace RuthlessConquest {
             lock (ServerAddresses) {
                 _ = Time.RealTime;
                 if (ServerAddresses.Count == 0) {
-                    Task<List<IPEndPoint>>[] array = new Task<List<IPEndPoint>>[ServerNames.Length];
-                    for (int i = 0; i < ServerNames.Length; i++) {
-                        int num = i;
-                        string name = ServerNames[num];
-                        array[num] = Task.Run(
+                    Task<List<IPEndPoint>>[] array = new Task<List<IPEndPoint>>[SettingsManager.LobbyServers.Count];
+                    for (int i = 0; i < SettingsManager.LobbyServers.Count; i++) {
+                        string name = SettingsManager.LobbyServers[i];
+                        array[i] = Task.Run(
                             delegate {
                                 List<IPEndPoint> list = [];
                                 try {

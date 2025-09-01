@@ -8,9 +8,11 @@ namespace RuthlessConquest {
         public RectangleWidget FactionRectangle;
         public SliderWidget DefaultFleetStrengthSlider;
         public BevelledButtonWidget ShowFlagsButton;
+        public ButtonWidget LobbyServersButton;
         public SliderWidget SfxSlider;
         public SliderWidget MusicSlider;
         public ButtonWidget BackButton;
+        public ButtonWidget ResetButton;
         public const string fName = "RCSettingsScreen";
 
         public SettingsScreen() {
@@ -38,7 +40,7 @@ namespace RuthlessConquest {
                 Size = new Vector2(float.PositiveInfinity, float.PositiveInfinity), Children = { new RectangleWidget(), new InterlaceWidget() }
             };
             ScrollPanelWidget scrollPanel = new() { Direction = LayoutDirection.Vertical, Margin = new Vector2(2f, 2f) };
-            StackPanelWidget obj5 = new() { Direction = LayoutDirection.Vertical };
+            StackPanelWidget panel2 = new() { Direction = LayoutDirection.Vertical };
             UniformSpacingPanelWidget obj6 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -57,7 +59,7 @@ namespace RuthlessConquest {
                 Size = new Vector2(float.PositiveInfinity, 60f)
             };
             obj6.Children.Add(NicknameButton);
-            obj5.Children.Add(obj6);
+            panel2.Children.Add(obj6);
             UniformSpacingPanelWidget obj8 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -85,7 +87,7 @@ namespace RuthlessConquest {
             canvasWidget.Children.Add(FactionRectangle);
             obj9.Children.Add(canvasWidget);
             obj8.Children.Add(obj9);
-            obj5.Children.Add(obj8);
+            panel2.Children.Add(obj8);
             UniformSpacingPanelWidget obj12 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -99,7 +101,7 @@ namespace RuthlessConquest {
             };
             DefaultFleetStrengthSlider = new SliderWidget { MinValue = 0.2f, MaxValue = 1f, Granularity = 0.1f, Margin = new Vector2(20f, 0f) };
             obj12.Children.Add(DefaultFleetStrengthSlider);
-            obj5.Children.Add(obj12);
+            panel2.Children.Add(obj12);
             UniformSpacingPanelWidget obj14 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -118,7 +120,26 @@ namespace RuthlessConquest {
                 Size = new Vector2(float.PositiveInfinity, 60f)
             };
             obj14.Children.Add(ShowFlagsButton);
-            obj5.Children.Add(obj14);
+            panel2.Children.Add(obj14);
+            UniformSpacingPanelWidget obj19 = new() {
+                Margin = new Vector2(0f, 3f),
+                Children = {
+                    new LabelWidget {
+                        Text = LanguageControl.Get(fName, "9"),
+                        HorizontalAlignment = WidgetAlignment.Far,
+                        VerticalAlignment = WidgetAlignment.Center,
+                        Margin = new Vector2(20f, 0f)
+                    }
+                }
+            };
+            LobbyServersButton = new BevelledButtonWidget {
+                Margin = new Vector2(20f, 0f),
+                HorizontalAlignment = WidgetAlignment.Near,
+                VerticalAlignment = WidgetAlignment.Center,
+                Size = new Vector2(float.PositiveInfinity, 60f)
+            };
+            obj19.Children.Add(LobbyServersButton);
+            panel2.Children.Add(obj19);
             UniformSpacingPanelWidget obj16 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -132,7 +153,7 @@ namespace RuthlessConquest {
             };
             SfxSlider = new SliderWidget { MinValue = 0f, MaxValue = 1f, Granularity = 0.1f, Margin = new Vector2(20f, 0f) };
             obj16.Children.Add(SfxSlider);
-            obj5.Children.Add(obj16);
+            panel2.Children.Add(obj16);
             UniformSpacingPanelWidget obj18 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -146,8 +167,28 @@ namespace RuthlessConquest {
             };
             MusicSlider = new SliderWidget { MinValue = 0f, MaxValue = 1f, Granularity = 0.1f, Margin = new Vector2(20f, 0f) };
             obj18.Children.Add(MusicSlider);
-            obj5.Children.Add(obj18);
-            scrollPanel.Children.Add(obj5);
+            panel2.Children.Add(obj18);
+            UniformSpacingPanelWidget obj20 = new() {
+                Margin = new Vector2(0f, 3f),
+                Children = {
+                    new LabelWidget {
+                        Text = LanguageControl.Get(fName, "11"),
+                        HorizontalAlignment = WidgetAlignment.Far,
+                        VerticalAlignment = WidgetAlignment.Center,
+                        Margin = new Vector2(20f, 0f)
+                    }
+                }
+            };
+            ResetButton = new BevelledButtonWidget {
+                Text = LanguageControl.Get(fName, "12"),
+                Margin = new Vector2(20f, 0f),
+                HorizontalAlignment = WidgetAlignment.Near,
+                VerticalAlignment = WidgetAlignment.Center,
+                Size = new Vector2(float.PositiveInfinity, 60f)
+            };
+            obj20.Children.Add(ResetButton);
+            panel2.Children.Add(obj20);
+            scrollPanel.Children.Add(panel2);
             obj3.Children.Add(scrollPanel);
             panel1.Children.Add(obj3);
             panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, 20f) });
@@ -183,11 +224,30 @@ namespace RuthlessConquest {
             if (ShowFlagsButton.IsClicked) {
                 SettingsManager.ShowFlags = !SettingsManager.ShowFlags;
             }
+            if (LobbyServersButton.IsClicked) {
+                DialogsManager.ShowDialog(this, new EditLobbyServersDialog());
+            }
             if (SfxSlider.IsSliding) {
                 global::Game.SettingsManager.SoundsVolume = SfxSlider.Value;
             }
             if (MusicSlider.IsSliding) {
                 global::Game.SettingsManager.MusicVolume = MusicSlider.Value;
+            }
+            if (ResetButton.IsClicked) {
+                DialogsManager.ShowDialog(
+                    this,
+                    new MessageDialog(
+                        LanguageControl.Warning,
+                        LanguageControl.Get(fName, "13"),
+                        LanguageControl.Yes,
+                        LanguageControl.No,
+                        button => {
+                            if (button == MessageDialogButton.Button1) {
+                                SettingsManager.Initialize();
+                            }
+                        }
+                    )
+                );
             }
             if (BackButton.IsClicked) {
                 ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
@@ -199,6 +259,7 @@ namespace RuthlessConquest {
             DefaultFleetStrengthSlider.Value = SettingsManager.DefaultFleetStrength;
             DefaultFleetStrengthSlider.Text = $"{SettingsManager.DefaultFleetStrength * 100f:0}%";
             ShowFlagsButton.Text = SettingsManager.ShowFlags ? LanguageControl.Yes : LanguageControl.No;
+            LobbyServersButton.Text = string.Format(LanguageControl.Get(fName, "10"), SettingsManager.LobbyServers.Count);
             SfxSlider.Value = global::Game.SettingsManager.SoundsVolume;
             SfxSlider.Text = $"{(global::Game.SettingsManager.SoundsVolume * 100f):0}%";
             MusicSlider.Value = global::Game.SettingsManager.MusicVolume;
