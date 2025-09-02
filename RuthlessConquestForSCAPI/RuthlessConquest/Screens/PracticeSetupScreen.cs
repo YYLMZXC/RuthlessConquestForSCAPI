@@ -279,7 +279,8 @@ namespace RuthlessConquest {
                     }
                 );
             }
-            if (BackButton.IsClicked) {
+            if (Input.Back
+                || BackButton.IsClicked) {
                 ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
             }
             AILevelButton.Text = Player.GetPlayerTypeName(AILevel).ToUpper();

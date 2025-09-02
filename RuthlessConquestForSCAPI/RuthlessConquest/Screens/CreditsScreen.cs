@@ -191,7 +191,8 @@ namespace RuthlessConquest {
                         WebBrowserManager.LaunchBrowser("https://www.amazon.com/gp/mas/dl/android?p=com.candyrufusgames.bugs"); break;
                 }
             }
-            if (OkButton.IsClicked) {
+            if (Input.Back
+                || OkButton.IsClicked) {
                 ScreensManager.SwitchScreen("RCMainMenu");
             }
         }

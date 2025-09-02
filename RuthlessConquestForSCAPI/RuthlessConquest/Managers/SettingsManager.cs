@@ -70,6 +70,7 @@ namespace RuthlessConquest {
         }
 
         public static bool DisplayOptimalResultOfShipSent { get; set; }
+        public static bool DisplayProductionRateOfPlanets { get; set; }
 
         public static void Initialize() {
             PlayerName = string.Empty;
@@ -99,6 +100,7 @@ namespace RuthlessConquest {
                 "113.44.240.115"
             ];
             DisplayOptimalResultOfShipSent = false;
+            DisplayProductionRateOfPlanets = false;
             //Window.Deactivated += SaveSettings;
         }
 

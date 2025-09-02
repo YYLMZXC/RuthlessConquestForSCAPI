@@ -56,7 +56,7 @@ namespace RuthlessConquest {
                             int estimated = Math.Min(
                                 Player.Faction == TargetPlanet.Faction ? TargetPlanet.ShipsCount + sum / 5 :
                                 TargetPlanet.ShipsCount > sum * 0.15f ? (int)(TargetPlanet.ShipsCount - sum * 0.15f) :
-                                (int)(TargetPlanet.ShipsCount * 0.26666668f - sum),
+                                (int)(TargetPlanet.ShipsCount * 0.26666668f - sum * 0.15f),
                                 Planet.MaxShipsCapacity
                             );
                             Label2.Text = string.Format(format, sum / 5, $"{TargetPlanet.ShipsCount}→{estimated}");

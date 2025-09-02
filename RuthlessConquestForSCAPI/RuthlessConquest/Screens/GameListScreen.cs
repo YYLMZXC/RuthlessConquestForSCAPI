@@ -197,7 +197,8 @@ namespace RuthlessConquest {
         }
 
         public override void Update() {
-            if (BackButton.IsClicked) {
+            if (Input.Back
+                || BackButton.IsClicked) {
                 ScreensManager.SwitchScreen("RCMainMenu");
                 return;
             }

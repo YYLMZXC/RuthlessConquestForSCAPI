@@ -4,11 +4,11 @@ using System.Linq;
 using Engine;
 using Engine.Graphics;
 using Engine.OldSerialization;
+using Color = Engine.Color;
 
 namespace RuthlessConquest {
     public class Planet : Entity {
-        public static Dictionary<int, string> CountStrings = new();
-
+        //public static Dictionary<int, string> CountStrings = new();
         public static DepthStencilState RangeFillDepthStencilState = new() {
             DepthBufferFunction = CompareFunction.NotEqual, DepthBufferTestEnable = true, DepthBufferWriteEnable = true
         };
@@ -18,15 +18,13 @@ namespace RuthlessConquest {
         };
 
         public Color Color1;
-
         public Color Color2;
-
         public float ColorFactor;
+        public object AStarStorage;
+        public float ProductionRateForDisplay; //单位：个/分钟
 
         public const int MaxSatellites = 2;
         public const int MaxShipsCapacity = 999;
-
-        public object AStarStorage;
 
         public Body Body { get; }
 
@@ -36,29 +34,17 @@ namespace RuthlessConquest {
         }
 
         public int SizeClass { get; set; }
-
         public int Radius { get; set; }
-
         public Faction Faction { get; set; }
-
         public int ShipsCount { get; set; }
-
         public int MaxShipsCount { get; set; }
-
         public int ProductionPeriod { get; set; }
-
         public int NoProductionSteps { get; set; }
-
         public int DefenceFactor { get; set; }
-
         public bool IsSpecial { get; set; }
-
         public bool IsSelected { get; set; }
-
         public bool ShowRangeDisc { get; set; }
-
         public bool ShowHighlight { get; set; }
-
         public IEnumerable<Planet> ContinuousOrderRoute { get; set; }
 
         public bool IsControllingPlayerPlanet {
@@ -187,25 +173,37 @@ namespace RuthlessConquest {
                 Player player = PlayersModule.FindPlayer(Faction);
                 int num = player == null ? ProductionPeriod * 7 :
                     player.FactionProductionFactor > 0 ? ProductionPeriod * 100 / player.FactionProductionFactor : int.MaxValue;
-                if (ShipsCount < MaxShipsCount
-                    && StepModule.StepIndex % num == num - 1) {
-                    int shipsCount = ShipsCount + 1;
-                    ShipsCount = shipsCount;
+                if (ShipsCount < MaxShipsCount) {
+                    if (StepModule.StepIndex % num == num - 1) {
+                        ShipsCount++;
+                    }
+                    //不直接用num是因为玩家看不到ProductionPeriod随机加的0~6
+                    ProductionRateForDisplay = SizeClass switch {
+                        0 => 3600f / 133f,
+                        1 => 3600f / 93f,
+                        2 => 3600f / 53f,
+                        _ => 0
+                    };
+                    if (player == null) {
+                        ProductionRateForDisplay /= 7f;
+                    }
+                    else {
+                        ProductionRateForDisplay *= player.FactionProductionFactor / 100f;
+                    }
                 }
             }
             else {
-                int shipsCount = NoProductionSteps - 1;
-                NoProductionSteps = shipsCount;
+                NoProductionSteps--;
+                ProductionRateForDisplay = 0f;
             }
             if (ShipsCount > MaxShipsCount) {
                 int num2 = 100 * (ShipsCount - MaxShipsCount) / MaxShipsCount;
                 int num3 = num2 < 150 ? 90 :
                     num2 >= 250 ? 40 : 60;
-                if (num3 > 0
-                    && StepModule.StepIndex % num3 == 0) {
-                    int shipsCount = ShipsCount - 1;
-                    ShipsCount = shipsCount;
+                if (StepModule.StepIndex % num3 == 0) {
+                    ShipsCount--;
                 }
+                ProductionRateForDisplay = -3600f / num3;
             }
             if (ContinuousOrderRoute != null
                 && ShipsCount > 0
@@ -381,28 +379,51 @@ namespace RuthlessConquest {
                 }
                 color2 *= colorTransform;
                 color3 *= colorTransform;
-                if (!CountStrings.TryGetValue(ShipsCount, out string value)) {
+                /*if (!CountStrings.TryGetValue(ShipsCount, out string value)) {
                     value = ShipsCount.ToString();
                     CountStrings.Add(ShipsCount, value);
-                }
+                }*/
+                string countString = ShipsCount.ToString();
+                TextAnchor anchor = SettingsManager.DisplayProductionRateOfPlanets
+                    ? TextAnchor.Bottom | TextAnchor.HorizontalCenter
+                    : TextAnchor.Center;
                 fontBatch2D.QueueText(
-                    value,
+                    countString,
                     new Vector2(Position) + new Vector2(20f),
                     0f,
                     color3,
-                    TextAnchor.Center,
+                    anchor,
                     new Vector2(9.5f),
                     new Vector2(0f, 0f)
                 );
                 fontBatch2D.QueueText(
-                    value,
+                    countString,
                     new Vector2(Position),
                     0f,
                     color2,
-                    TextAnchor.Center,
+                    anchor,
                     new Vector2(9.5f),
                     new Vector2(0f, 0f)
                 );
+                if (SettingsManager.DisplayProductionRateOfPlanets) {
+                    string extraString;
+                    if (NoProductionSteps > 0) {
+                        extraString = $"{NoProductionSteps / 60f:0}s";
+                    }
+                    else {
+                        bool small = Math.Abs(ProductionRateForDisplay) < 10;
+                        extraString = $"{ProductionRateForDisplay.ToString(small ? "+0.0;-#;0" : "+0;-#;0")}/m";
+                    }
+                    fontBatch2D.QueueText(
+                        extraString,
+                        new Vector2(Position),
+                        0f,
+                        color2,
+                        TextAnchor.HorizontalCenter,
+                        new Vector2(7.5f),
+                        new Vector2(0f, 0f)
+                    );
+                }
             }
             if (ShowRangeDisc && Game.CreationParameters.ShipRange < 20000) {
                 DrawingUtils.QueueRangeDisc(

@@ -30,7 +30,7 @@ namespace RuthlessConquest {
             }
 
             public override void MeasureOverride(Vector2 parentAvailableSize) {
-                string format = LanguageControl.Get(fName, SettingsManager.DisplayOptimalResultOfShipSent ? "2" : "6");
+                string format = LanguageControl.Get(fName, SettingsManager.DisplayOptimalResultOfShipSent ? "6" : "2");
                 int sum = SelectedPlanets.Where(p => p != TargetPlanet).Sum(p => p.ShipsCount);
                 switch (OrderIndex) {
                     case 0:

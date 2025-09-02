@@ -389,7 +389,8 @@ namespace RuthlessConquest {
                     }
                 );
             }
-            if (BackButton.IsClicked) {
+            if (Input.Back
+                || BackButton.IsClicked) {
                 ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
             }
             GameTypeButton.Text = GetGameTypeName(publicGameType);

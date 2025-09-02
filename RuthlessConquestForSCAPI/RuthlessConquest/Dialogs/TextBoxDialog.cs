@@ -89,7 +89,8 @@ namespace RuthlessConquest {
         }
 
         public override void Update() {
-            if (Input.Cancel) {
+            if (Input.Cancel
+                || (Input.Tap.HasValue && !HitTest(Input.Tap.Value))) {
                 Dismiss(null);
             }
             else if (Input.Ok) {

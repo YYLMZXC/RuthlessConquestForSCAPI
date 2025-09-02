@@ -118,11 +118,8 @@ namespace RuthlessConquest {
 
         public override void Update() {
             if (Input.Back
-                || Input.Cancel) {
-                DismissTime = 0.0;
-            }
-            else if (Input.Tap.HasValue
-                && !ListWidget.HitTest(Input.Tap.Value)) {
+                || Input.Cancel
+                || (Input.Tap.HasValue && !ListWidget.HitTest(Input.Tap.Value))) {
                 DismissTime = 0.0;
             }
             else if (!DismissTime.HasValue

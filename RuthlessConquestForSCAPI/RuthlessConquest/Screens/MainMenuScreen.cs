@@ -155,7 +155,6 @@ namespace RuthlessConquest {
         }
 
         public override void Update() {
-            Keyboard.BackButtonQuitsApp = true;
             if (PracticeButton.IsClicked) {
                 ScreensManager.SwitchScreen("RCPracticeSetup");
             }
