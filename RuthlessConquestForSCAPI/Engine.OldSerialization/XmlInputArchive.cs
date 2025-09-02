@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Xml.Linq;
+using Engine.Serialization;
 
 namespace Engine.OldSerialization {
     public class XmlInputArchive : InputArchive {

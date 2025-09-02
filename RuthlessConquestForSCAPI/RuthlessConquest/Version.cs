@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Engine.OldSerialization;
+using Engine.Serialization;
 
 namespace RuthlessConquest {
     public struct Version : IEquatable<Version>, IComparable<Version> {

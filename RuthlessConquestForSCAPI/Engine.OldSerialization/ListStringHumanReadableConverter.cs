@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Engine.Serialization;
 
 namespace Engine.OldSerialization {
     [HumanReadableConverter(typeof(List<string>))]
