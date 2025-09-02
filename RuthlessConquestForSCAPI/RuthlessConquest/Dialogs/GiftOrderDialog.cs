@@ -30,20 +30,38 @@ namespace RuthlessConquest {
             }
 
             public override void MeasureOverride(Vector2 parentAvailableSize) {
-                string format = LanguageControl.Get(fName, "2");
+                string format = LanguageControl.Get(fName, SettingsManager.DisplayOptimalResultOfShipSent ? "2" : "6");
                 int sum = SelectedPlanets.Where(p => p != TargetPlanet).Sum(p => p.ShipsCount);
                 switch (OrderIndex) {
                     case 0:
                         Label1.Text = LanguageControl.Get(fName, "1");
-                        Label2.Text = string.Format(format, sum);
+                        Label2.Text = SettingsManager.DisplayOptimalResultOfShipSent
+                            ? string.Format(
+                                format,
+                                sum,
+                                $"Math.Min({TargetPlanet.ShipsCount}→{TargetPlanet.ShipsCount + sum}, Planet.MaxShipsCapacity)"
+                            )
+                            : string.Format(format, sum);
                         break;
                     case 1:
                         Label1.Text = LanguageControl.Get(fName, "3");
-                        Label2.Text = string.Format(format, sum / 2);
+                        Label2.Text = SettingsManager.DisplayOptimalResultOfShipSent
+                            ? string.Format(
+                                format,
+                                sum / 2,
+                                $"Math.Min({TargetPlanet.ShipsCount}→{TargetPlanet.ShipsCount + sum / 2}, Planet.MaxShipsCapacity)"
+                            )
+                            : string.Format(format, sum / 2);
                         break;
                     case 2:
                         Label1.Text = LanguageControl.Get(fName, "4");
-                        Label2.Text = string.Format(format, sum / 5);
+                        Label2.Text = SettingsManager.DisplayOptimalResultOfShipSent
+                            ? string.Format(
+                                format,
+                                sum / 5,
+                                $"Math.Min({TargetPlanet.ShipsCount}→{TargetPlanet.ShipsCount + sum / 5}, Planet.MaxShipsCapacity)"
+                            )
+                            : string.Format(format, sum / 5);
                         break;
                 }
                 base.MeasureOverride(parentAvailableSize);

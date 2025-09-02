@@ -30,17 +30,42 @@ namespace RuthlessConquest {
             }
 
             public override void MeasureOverride(Vector2 parentAvailableSize) {
-                string format = LanguageControl.Get(fName, "2");
+                bool displayOptimalResultOfShipSent = TargetPlanet.Faction == Faction.Neutral || Player.Faction == TargetPlanet.Faction;
+                string format = LanguageControl.Get(fName, displayOptimalResultOfShipSent ? "13" : "2");
                 int sum = SelectedPlanets.Where(p => p != TargetPlanet).Sum(p => p.ShipsCount);
                 switch (OrderIndex) {
-                    case 0:
+                    case 0: {
                         Label1.Text = LanguageControl.Get(fName, "1");
-                        Label2.Text = string.Format(format, sum);
+                        if (displayOptimalResultOfShipSent) {
+                            int estimated = Math.Min(
+                                Player.Faction == TargetPlanet.Faction ? TargetPlanet.ShipsCount + sum :
+                                TargetPlanet.ShipsCount > sum * 0.75f ? (int)(TargetPlanet.ShipsCount - sum * 0.75f) :
+                                (int)(TargetPlanet.ShipsCount * 1.3333334f - sum),
+                                Planet.MaxShipsCapacity
+                            );
+                            Label2.Text = string.Format(format, sum, $"{TargetPlanet.ShipsCount}→{estimated}");
+                        }
+                        else {
+                            Label2.Text = string.Format(format, sum);
+                        }
                         break;
-                    case 1:
+                    }
+                    case 1: {
                         Label1.Text = LanguageControl.Get(fName, "3");
-                        Label2.Text = string.Format(format, sum / 5);
+                        if (displayOptimalResultOfShipSent) {
+                            int estimated = Math.Min(
+                                Player.Faction == TargetPlanet.Faction ? TargetPlanet.ShipsCount + sum / 5 :
+                                TargetPlanet.ShipsCount > sum * 0.15f ? (int)(TargetPlanet.ShipsCount - sum * 0.15f) :
+                                (int)(TargetPlanet.ShipsCount * 0.26666668f - sum),
+                                Planet.MaxShipsCapacity
+                            );
+                            Label2.Text = string.Format(format, sum / 5, $"{TargetPlanet.ShipsCount}→{estimated}");
+                        }
+                        else {
+                            Label2.Text = string.Format(format, sum / 5);
+                        }
                         break;
+                    }
                     case 2:
                         Label1.Text = LanguageControl.Get(fName, "4");
                         Label2.Text = LanguageControl.Get(fName, "5");

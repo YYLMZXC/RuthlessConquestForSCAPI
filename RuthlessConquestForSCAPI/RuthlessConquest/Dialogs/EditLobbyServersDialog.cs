@@ -74,8 +74,10 @@ namespace RuthlessConquest {
         public ButtonWidget AddButton;
         public ButtonWidget OkButton;
         public ButtonWidget CancelButton;
+        public Action<int> EditedHandler;
 
-        public EditLobbyServersDialog() {
+        public EditLobbyServersDialog(Action<int> editedHandler) {
+            EditedHandler = editedHandler;
             Size = new Vector2(600f, 400f);
             ClampToBounds = true;
             HorizontalAlignment = WidgetAlignment.Center;
@@ -144,6 +146,7 @@ namespace RuthlessConquest {
                 }
                 SettingsManager.LobbyServers = newLobbyServers;
                 DialogsManager.HideDialog(this);
+                EditedHandler?.Invoke(newLobbyServers.Count);
             }
             if (Input.Back
                 || CancelButton.IsClicked

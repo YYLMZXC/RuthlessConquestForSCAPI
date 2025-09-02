@@ -38,6 +38,7 @@ namespace Game {
             RuthlessConquest.Colors.InitializeColorScheme();
             ScreensManager.AddScreen("RCMainMenu", new RuthlessConquest.MainMenuScreen());
             ScreensManager.AddScreen("RCSettings", new RuthlessConquest.SettingsScreen());
+            ScreensManager.AddScreen("RCModSettings", new RuthlessConquest.ModSettingsScreen());
             ScreensManager.AddScreen("RCCredits", new RuthlessConquest.CreditsScreen());
             ScreensManager.AddScreen("RCGameList", new RuthlessConquest.GameListScreen());
             ScreensManager.AddScreen("RCPracticeSetup", new RuthlessConquest.PracticeSetupScreen());

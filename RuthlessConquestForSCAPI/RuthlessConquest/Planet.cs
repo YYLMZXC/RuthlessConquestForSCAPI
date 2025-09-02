@@ -24,6 +24,7 @@ namespace RuthlessConquest {
         public float ColorFactor;
 
         public const int MaxSatellites = 2;
+        public const int MaxShipsCapacity = 999;
 
         public object AStarStorage;
 

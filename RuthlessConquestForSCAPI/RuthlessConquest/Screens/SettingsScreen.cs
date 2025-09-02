@@ -8,12 +8,11 @@ namespace RuthlessConquest {
         public RectangleWidget FactionRectangle;
         public SliderWidget DefaultFleetStrengthSlider;
         public BevelledButtonWidget ShowFlagsButton;
-        public ButtonWidget LobbyServersButton;
         public SliderWidget SfxSlider;
         public SliderWidget MusicSlider;
-        public ButtonWidget BackButton;
+        public ButtonWidget ModSettingsButton;
         public ButtonWidget ResetButton;
-        public ButtonWidget FeedbackButton;
+        public ButtonWidget BackButton;
         public const string fName = "RCSettingsScreen";
 
         public SettingsScreen() {
@@ -122,25 +121,6 @@ namespace RuthlessConquest {
             };
             obj14.Children.Add(ShowFlagsButton);
             panel2.Children.Add(obj14);
-            UniformSpacingPanelWidget obj19 = new() {
-                Margin = new Vector2(0f, 3f),
-                Children = {
-                    new LabelWidget {
-                        Text = LanguageControl.Get(fName, "9"),
-                        HorizontalAlignment = WidgetAlignment.Far,
-                        VerticalAlignment = WidgetAlignment.Center,
-                        Margin = new Vector2(20f, 0f)
-                    }
-                }
-            };
-            LobbyServersButton = new BevelledButtonWidget {
-                Margin = new Vector2(20f, 0f),
-                HorizontalAlignment = WidgetAlignment.Near,
-                VerticalAlignment = WidgetAlignment.Center,
-                Size = new Vector2(float.PositiveInfinity, 60f)
-            };
-            obj19.Children.Add(LobbyServersButton);
-            panel2.Children.Add(obj19);
             UniformSpacingPanelWidget obj16 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -169,6 +149,25 @@ namespace RuthlessConquest {
             MusicSlider = new SliderWidget { MinValue = 0f, MaxValue = 1f, Granularity = 0.1f, Margin = new Vector2(20f, 0f) };
             obj18.Children.Add(MusicSlider);
             panel2.Children.Add(obj18);
+            UniformSpacingPanelWidget obj19 = new() {
+                Margin = new Vector2(0f, 3f),
+                Children = {
+                    new LabelWidget {
+                        Text = LanguageControl.Get(fName, "9"),
+                        HorizontalAlignment = WidgetAlignment.Far,
+                        VerticalAlignment = WidgetAlignment.Center,
+                        Margin = new Vector2(20f, 0f)
+                    }
+                }
+            };
+            ModSettingsButton = new BevelledButtonWidget {
+                Margin = new Vector2(20f, 0f),
+                HorizontalAlignment = WidgetAlignment.Near,
+                VerticalAlignment = WidgetAlignment.Center,
+                Size = new Vector2(float.PositiveInfinity, 60f)
+            };
+            obj19.Children.Add(ModSettingsButton);
+            panel2.Children.Add(obj19);
             UniformSpacingPanelWidget obj20 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -189,26 +188,6 @@ namespace RuthlessConquest {
             };
             obj20.Children.Add(ResetButton);
             panel2.Children.Add(obj20);
-            UniformSpacingPanelWidget obj21 = new() {
-                Margin = new Vector2(0f, 3f),
-                Children = {
-                    new LabelWidget {
-                        Text = LanguageControl.Get(fName, "14"),
-                        HorizontalAlignment = WidgetAlignment.Far,
-                        VerticalAlignment = WidgetAlignment.Center,
-                        Margin = new Vector2(20f, 0f)
-                    }
-                }
-            };
-            FeedbackButton = new BevelledButtonWidget {
-                Text = LanguageControl.Get(fName, "15"),
-                Margin = new Vector2(20f, 0f),
-                HorizontalAlignment = WidgetAlignment.Near,
-                VerticalAlignment = WidgetAlignment.Center,
-                Size = new Vector2(float.PositiveInfinity, 60f)
-            };
-            obj21.Children.Add(FeedbackButton);
-            panel2.Children.Add(obj21);
             scrollPanel.Children.Add(panel2);
             obj3.Children.Add(scrollPanel);
             panel1.Children.Add(obj3);
@@ -245,8 +224,8 @@ namespace RuthlessConquest {
             if (ShowFlagsButton.IsClicked) {
                 SettingsManager.ShowFlags = !SettingsManager.ShowFlags;
             }
-            if (LobbyServersButton.IsClicked) {
-                DialogsManager.ShowDialog(this, new EditLobbyServersDialog());
+            if (ModSettingsButton.IsClicked) {
+                ScreensManager.SwitchScreen("RCModSettings");
             }
             if (SfxSlider.IsSliding) {
                 global::Game.SettingsManager.SoundsVolume = SfxSlider.Value;
@@ -270,11 +249,9 @@ namespace RuthlessConquest {
                     )
                 );
             }
-            if (FeedbackButton.IsClicked) {
-                WebBrowserManager.LaunchBrowser("https://gitee.com/Xiaofengdizhu/RuthlessConquestForSCAPI/issues");
-            }
-            if (BackButton.IsClicked) {
-                ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
+            if (Input.Back
+                || BackButton.IsClicked) {
+                ScreensManager.SwitchScreen("RCMainMenu");
             }
             NicknameButton.Text = string.IsNullOrEmpty(SettingsManager.PlayerName) ? LanguageControl.Get(fName, "8") : SettingsManager.PlayerName;
             FactionButton.CenterColor = Player.GetColor(SettingsManager.Faction);
@@ -283,7 +260,7 @@ namespace RuthlessConquest {
             DefaultFleetStrengthSlider.Value = SettingsManager.DefaultFleetStrength;
             DefaultFleetStrengthSlider.Text = $"{SettingsManager.DefaultFleetStrength * 100f:0}%";
             ShowFlagsButton.Text = SettingsManager.ShowFlags ? LanguageControl.Yes : LanguageControl.No;
-            LobbyServersButton.Text = string.Format(LanguageControl.Get(fName, "10"), SettingsManager.LobbyServers.Count);
+            ModSettingsButton.Text = string.Format(LanguageControl.Get(fName, "10"), SettingsManager.LobbyServers.Count);
             SfxSlider.Value = global::Game.SettingsManager.SoundsVolume;
             SfxSlider.Text = $"{(global::Game.SettingsManager.SoundsVolume * 100f):0}%";
             MusicSlider.Value = global::Game.SettingsManager.MusicVolume;

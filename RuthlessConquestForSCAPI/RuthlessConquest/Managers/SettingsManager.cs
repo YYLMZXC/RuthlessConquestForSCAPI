@@ -69,6 +69,8 @@ namespace RuthlessConquest {
             }
         }
 
+        public static bool DisplayOptimalResultOfShipSent { get; set; }
+
         public static void Initialize() {
             PlayerName = string.Empty;
             PlayerGuid = Guid.NewGuid();
@@ -96,6 +98,7 @@ namespace RuthlessConquest {
                 "ruthlessconquest3.kaalus.com",
                 "113.44.240.115"
             ];
+            DisplayOptimalResultOfShipSent = false;
             //Window.Deactivated += SaveSettings;
         }
 

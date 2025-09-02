@@ -62,13 +62,19 @@
     "6": "SFX VOLUME",
     "7": "MUSIC VOLUME",
     "8": "<click to choose>",
-    "9": "LOBBY Servers",
-    "10": "{0} addresses",
+    "9": "EDIT MOD SETTINGS",
+    "10": "Mod Settings",
     "11": "RESET ALL SETTINGS",
     "12": "Reset",
-    "13": "Are you sure to reset all settings?",
-    "14": "FEEDBACK THIS MOD ISSUES",
-    "15": "Feedback"
+    "13": "Are you sure to reset all settings?"
+  },
+  "RCModSettingsScreen": {
+    "1": "MOD Settings:",
+    "2": "LOBBY Servers",
+    "3": "{0} addresses",
+    "4": "FEEDBACK THIS MOD ISSUES",
+    "5": "Feedback",
+    "6": "DISPLAY OPTIMAL RESULT OF SHIP SENT"
   },
   "RCCreditsScreen": {
     "1": "RUTHLESS CONQUEST",
@@ -167,7 +173,8 @@
     "2": "{0} ships",
     "3": "GIFT 50%",
     "4": "GIFT 20%",
-    "5": "Gift Ships"
+    "5": "Gift Ships",
+    "6": "{0} ships (Optimal: {1})"
   },
   "RCMessageDialog": {
     "1": "MessageDialog must have at least one button."
@@ -184,7 +191,8 @@
     "9": "LAUNCH 2nd SATELLITE",
     "10": "Costs {0} ships",
     "11": "Issue Order",
-    "12": "Cannot launch satellite"
+    "12": "Cannot launch satellite",
+    "13": "{0} ships (Optimal: {1})"
   },
   "RCWaitingForPlayersDialog": {
     "1": "WAITING FOR PLAYERS TO JOIN",

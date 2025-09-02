@@ -8,6 +8,7 @@ using Game;
 namespace RuthlessConquest {
     public class Ship : Entity {
         public static DynamicArray<Body> TmpBodyList = new();
+        public static int MaxShipCapacityOfPlanet = 999;
         public int RouteIndex;
         public Body Body { get; }
 
@@ -215,7 +216,7 @@ namespace RuthlessConquest {
         public void EnterPlanet(Planet planet) {
             if (planet.Faction == Faction
                 || planet.Faction == GiftToFaction) {
-                planet.ShipsCount = MathUtils.Min(planet.ShipsCount + 1, 999);
+                planet.ShipsCount = MathUtils.Min(planet.ShipsCount + 1, Planet.MaxShipsCapacity);
                 RemoveShip(false, Vector2.Zero);
             }
             else if (planet.ShipsCount >= 1) {

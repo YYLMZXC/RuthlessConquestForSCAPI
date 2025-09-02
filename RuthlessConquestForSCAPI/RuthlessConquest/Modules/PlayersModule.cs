@@ -7,31 +7,20 @@ using Engine.Graphics;
 namespace RuthlessConquest {
     public class PlayersModule : Module {
         public const int MaxFactions = 6;
-
         public const int MaxPlayers = 6;
 
         public DynamicArray<Player> publicPlayers = new();
-
         public DynamicArray<Player> publicSpectators = new();
-
         public DynamicArray<Player> TmpPlayersList = new();
-
         public FactionStatus[] FactionStatuses = new FactionStatus[6];
-
         public double[] FactionStatusChangeTimes = new double[6];
-
         public bool[] TmpHasAnything = new bool[6];
-
         public Dictionary<Guid, string> PlayerAddresses = new();
-
         public Dictionary<Guid, string> PlayerLocations = new();
 
         public bool IsGameFinished { get; set; }
-
         public HumanPlayer ControllingPlayer { get; set; }
-
         public ReadOnlyList<Player> Players => new(publicPlayers);
-
         public ReadOnlyList<Player> Spectators => new(publicSpectators);
 
         public PlayersModule(Game game) : base(game) {

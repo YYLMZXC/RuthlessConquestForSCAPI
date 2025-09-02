@@ -98,6 +98,9 @@ namespace RuthlessConquest {
             else {
                 DisconnectedDialogShown = false;
             }
+            if (Input.Back) {
+                DialogsManager.ShowDialog(this, new GameMenuDialog(this, false));
+            }
         }
 
         public override void Draw(DrawContext dc) {
