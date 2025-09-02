@@ -76,6 +76,7 @@ namespace RuthlessConquest {
             Client = null;
             Server?.Dispose();
             Server = null;
+            DialogsManager.HideAllDialogs();
         }
 
         public override void Update() {

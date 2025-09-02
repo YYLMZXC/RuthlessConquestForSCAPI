@@ -16,7 +16,7 @@ namespace RuthlessConquest {
             if (!(SettingsManager.SfxVolume > 0f)) {
                 return;
             }
-            float num = volume * SettingsManager.SfxVolume;
+            float num = volume * global::Game.SettingsManager.SoundsVolume;
             if (avoidRepetition) {
                 LastPlayedTime.TryGetValue(soundBuffer, out LastPlayedData value);
                 if (Time.FrameStartTime > value.Time + 0.03

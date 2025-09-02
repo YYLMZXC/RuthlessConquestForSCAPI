@@ -135,8 +135,11 @@ namespace RuthlessConquest {
                     }
                 }
                 else {
+                    if (DragEndPosition != null) {
+                        DragEndPosition = null;
+                        goto EndInput;
+                    }
                     DragStartPosition = null;
-                    DragEndPosition = null;
                     if (input.Hold.HasValue
                         && Game.Screen.GameWidget.HitTestGlobal(input.Hold.Value) == Game.Screen.GameWidget) {
                         HandleHold(input.Hold.Value);
@@ -155,6 +158,7 @@ namespace RuthlessConquest {
                 DragStartPosition = null;
                 DragEndPosition = null;
             }
+            EndInput:
             PlayerLabelWidget playerLabelWidget = Game.Screen.FindPlayerLabel(this);
             if (playerLabelWidget != null
                 && playerLabelWidget.IsSatelliteButtonClicked) {
