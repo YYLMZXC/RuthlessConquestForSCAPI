@@ -265,5 +265,15 @@ namespace RuthlessConquest {
                 }
             }
         }
+
+        public override void OnAdded() {
+            Planet.Satellites.Add(this);
+            Game.PlanetsModule.FactionOwnSatelliteCount[(int)Planet.Faction]++;
+        }
+
+        public override void OnRemoved() {
+            Planet.Satellites.Remove(this);
+            Game.PlanetsModule.FactionOwnSatelliteCount[(int)Planet.Faction]--;
+        }
     }
 }

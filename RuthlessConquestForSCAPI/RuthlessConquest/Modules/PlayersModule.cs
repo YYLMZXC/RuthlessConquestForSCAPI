@@ -1,17 +1,20 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Engine;
 using Engine.Graphics;
+using Game;
 
 namespace RuthlessConquest {
     public class PlayersModule : Module {
         public const int MaxFactions = 6;
         public const int MaxPlayers = 6;
+        public const string fName = "RCPlayersModule";
 
         public DynamicArray<Player> publicPlayers = new();
+
         public DynamicArray<Player> publicSpectators = new();
-        public DynamicArray<Player> TmpPlayersList = new();
+
+        //public DynamicArray<Player> TmpPlayersList = new();
         public FactionStatus[] FactionStatuses = new FactionStatus[6];
         public double[] FactionStatusChangeTimes = new double[6];
         public bool[] TmpHasAnything = new bool[6];
@@ -24,7 +27,7 @@ namespace RuthlessConquest {
         public ReadOnlyList<Player> Spectators => new(publicSpectators);
 
         public PlayersModule(Game game) : base(game) {
-            game.EntityAdded += delegate(Entity e) {
+            /*game.EntityAdded += delegate(Entity e) {
                 Player player = e as Player;
                 if (player != null) {
                     if (player.Faction == Faction.Neutral) {
@@ -54,7 +57,7 @@ namespace RuthlessConquest {
                         ControllingPlayer = null;
                     }
                 }
-            };
+            };*/
         }
 
         public Player FindPlayer(Faction faction) {
@@ -117,10 +120,37 @@ namespace RuthlessConquest {
         }
 
         public void UpdateFactionStatuses() {
+            PlanetsModule planetsModule = Game.PlanetsModule;
+            ShipsModule shipsModule = Game.ShipsModule;
             for (int i = 0; i < 6; i++) {
-                TmpHasAnything[i] = false;
+                if (FactionStatuses[i] != FactionStatus.Undecided) {
+                    continue;
+                }
+                bool flag = false;
+                HashSet<Planet> planets = planetsModule.FactionOwnPlanets[i];
+                if (planets.Count > 0) {
+                    flag = true;
+                }
+                if (!flag) {
+                    if (shipsModule.FactionOwnShips[i] > 0) {
+                        flag = true;
+                    }
+                    if (!flag) {
+                        FactionStatuses[i] = FactionStatus.LostEliminated;
+                        FactionStatusChangeTimes[i] = Time.FrameStartTime;
+                        Player player = FindPlayer((Faction)i);
+                        if (player != null) {
+                            Game.Screen.MessagesListWidget.AddMessage(
+                                string.Format(LanguageControl.Get(fName, "2"), player.Name),
+                                Player.GetColor(player.Faction),
+                                true
+                            );
+                        }
+                    }
+                }
+                TmpHasAnything[i] = flag;
             }
-            foreach (Planet planet in PlanetsModule.Planets) {
+            /*foreach (Planet planet in PlanetsModule.Planets) {
                 if (planet.Faction >= Faction.Faction1
                     && planet.Faction < Faction.Neutral) {
                     TmpHasAnything[(int)planet.Faction] = true;
@@ -131,9 +161,9 @@ namespace RuthlessConquest {
                     && ship.Faction < Faction.Neutral) {
                     TmpHasAnything[(int)ship.Faction] = true;
                 }
-            }
-            Faction? faction = null;
-            for (int j = 0; j < 6; j++) {
+            }*/
+            Faction? ownAllSpecialPlanetFaction = null;
+            /*for (int j = 0; j < 6; j++) {
                 bool flag = true;
                 foreach (Planet planet2 in PlanetsModule.Planets) {
                     if (planet2.IsSpecial
@@ -143,11 +173,22 @@ namespace RuthlessConquest {
                     }
                 }
                 if (flag) {
-                    faction = (Faction)j;
+                    ownAllSpecialPlanetFaction = (Faction)j;
                     break;
                 }
+            }*/
+            foreach (Planet planet in planetsModule.SpecialPlanets) {
+                if (ownAllSpecialPlanetFaction.HasValue) {
+                    if (ownAllSpecialPlanetFaction.Value != planet.Faction) {
+                        ownAllSpecialPlanetFaction = null;
+                        break;
+                    }
+                }
+                else {
+                    ownAllSpecialPlanetFaction = planet.Faction;
+                }
             }
-            Faction? faction2 = null;
+            /*Faction? onlyHasAnythingFaction = null;
             for (int k = 0; k < 6; k++) {
                 if (!TmpHasAnything[k]) {
                     continue;
@@ -161,11 +202,22 @@ namespace RuthlessConquest {
                     }
                 }
                 if (flag2) {
-                    faction2 = (Faction)k;
+                    onlyHasAnythingFaction = (Faction)k;
                     break;
                 }
+            }*/
+            int hasAnythingFactionsCount = 0;
+            int lastHasAnythingFaction = -1;
+            for (int k = 0; k < 6; k++) {
+                if (TmpHasAnything[k]) {
+                    if (hasAnythingFactionsCount++ > 0) {
+                        break;
+                    }
+                    lastHasAnythingFaction = k;
+                }
             }
-            IsGameFinished = true;
+            Faction? onlyHasAnythingFaction = hasAnythingFactionsCount == 1 ? (Faction?)lastHasAnythingFaction : null;
+            /*IsGameFinished = true;
             for (int m = 0; m < 6; m++) {
                 if (FactionStatuses[m] != 0) {
                     continue;
@@ -174,21 +226,19 @@ namespace RuthlessConquest {
                     FactionStatuses[m] = FactionStatus.LostEliminated;
                     FactionStatusChangeTimes[m] = Time.FrameStartTime;
                 }
-                else if (faction.HasValue
-                    && faction != (Faction?)m) {
+                else
+                if (ownAllSpecialPlanetFaction.HasValue
+                    && ownAllSpecialPlanetFaction != (Faction?)m) {
                     FactionStatuses[m] = FactionStatus.Lost;
                     FactionStatusChangeTimes[m] = Time.FrameStartTime;
                 }
-                else if (faction2 == (Faction?)m) {
+                else if (onlyHasAnythingFaction == (Faction?)m) {
                     FactionStatuses[m] = FactionStatus.WonEliminatedOthers;
                     FactionStatusChangeTimes[m] = Time.FrameStartTime;
                 }
-                else if (faction == (Faction?)m) {
+                else if (ownAllSpecialPlanetFaction == (Faction?)m) {
                     FactionStatuses[m] = FactionStatus.Won;
                     FactionStatusChangeTimes[m] = Time.FrameStartTime;
-                }
-                else {
-                    IsGameFinished = false;
                 }
                 if (FactionStatuses[m] > FactionStatus.Undecided) {
                     Player player = FindPlayer((Faction)m);
@@ -201,6 +251,52 @@ namespace RuthlessConquest {
                     if (player2 != null) {
                         Game.Screen.MessagesListWidget.AddMessage(player2.Name + " defeated!", Player.GetColor(player2.Faction), true);
                     }
+                }
+            }*/
+            if (ownAllSpecialPlanetFaction.HasValue
+                && ownAllSpecialPlanetFaction != Faction.Neutral) {
+                IsGameFinished = true;
+                for (int m = 0; m < 6; m++) {
+                    if (FactionStatuses[m] != 0) {
+                        continue;
+                    }
+                    if (m == (int)ownAllSpecialPlanetFaction.Value) {
+                        FactionStatuses[m] = FactionStatus.Won;
+                        FactionStatusChangeTimes[m] = Time.FrameStartTime;
+                        Player player = FindPlayer((Faction)m);
+                        if (player != null) {
+                            Game.Screen.MessagesListWidget.AddMessage(
+                                string.Format(LanguageControl.Get(fName, "1"), player.Name),
+                                Player.GetColor(player.Faction),
+                                true
+                            );
+                        }
+                    }
+                    else {
+                        FactionStatuses[m] = FactionStatus.Lost;
+                        FactionStatusChangeTimes[m] = Time.FrameStartTime;
+                        Player player2 = FindPlayer((Faction)m);
+                        if (player2 != null) {
+                            Game.Screen.MessagesListWidget.AddMessage(
+                                string.Format(LanguageControl.Get(fName, "2"), player2.Name),
+                                Player.GetColor(player2.Faction),
+                                true
+                            );
+                        }
+                    }
+                }
+                return;
+            }
+            if (onlyHasAnythingFaction.HasValue) {
+                IsGameFinished = true;
+                FactionStatuses[(int)onlyHasAnythingFaction.Value] = FactionStatus.WonEliminatedOthers;
+                Player player = FindPlayer(onlyHasAnythingFaction.Value);
+                if (player != null) {
+                    Game.Screen.MessagesListWidget.AddMessage(
+                        string.Format(LanguageControl.Get(fName, "1"), player.Name),
+                        Player.GetColor(player.Faction),
+                        true
+                    );
                 }
             }
         }

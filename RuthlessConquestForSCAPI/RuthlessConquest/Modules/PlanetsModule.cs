@@ -8,21 +8,27 @@ namespace RuthlessConquest {
     public class PlanetsModule : Module {
         public DynamicArray<Planet> publicPlanets = [];
 
-        public DynamicArray<Satellite> publicSatellites = [];
-
-        public DynamicArray<Planet> TmpPlanetsList = [];
+        //public DynamicArray<Satellite> publicSatellites = [];
+        public DynamicArray<Planet> TmpPlanetsList = []; //Selected and reachable planets
+        public HashSet<Planet>[] FactionOwnPlanets = new HashSet<Planet>[7];
+        public int[] FactionOwnSatelliteCount = new int[7];
+        public HashSet<Planet> SpecialPlanets = [];
 
         public ReadOnlyList<Planet> Planets => new(publicPlanets);
-
-        public ReadOnlyList<Satellite> Satellites => new(publicSatellites);
+        //public ReadOnlyList<Satellite> Satellites => new(publicSatellites);
 
         public PlanetsModule(Game game) : base(game) {
-            game.EntityAdded += delegate(Entity e) {
+            /*game.EntityAdded += delegate(Entity e) {
                 if (e is Planet item) {
                     publicPlanets.Add(item);
                 }
                 else if (e is Satellite item2) {
-                    publicSatellites.Add(item2);
+                    if (publicSatellites.TryGetValue(item2.Planet, out HashSet<Satellite> satellites)) {
+                        satellites.Add(item2);
+                    }
+                    else {
+                        publicSatellites.Add(item2.Planet, [item2]);
+                    }
                 }
             };
             game.EntityRemoved += delegate(Entity e) {
@@ -30,9 +36,14 @@ namespace RuthlessConquest {
                     publicPlanets.Remove(item3);
                 }
                 else if (e is Satellite item4) {
-                    publicSatellites.Remove(item4);
+                    if (publicSatellites.TryGetValue(item4.Planet, out HashSet<Satellite> satellites2)) {
+                        satellites2.Remove(item4);
+                    }
                 }
-            };
+            };*/
+            for (int i = 0; i < 7; i++) {
+                FactionOwnPlanets[i] = [];
+            }
         }
 
         public Planet PickPlanet(Vector2 screenPoint) {
@@ -49,8 +60,10 @@ namespace RuthlessConquest {
             foreach (Planet planet in Planets) {
                 planet.Step();
             }
-            foreach (Satellite satellite in Satellites) {
-                satellite.Step();
+            foreach (Planet planet in Planets) {
+                foreach (Satellite satellite in planet.Satellites) {
+                    satellite.Step();
+                }
             }
         }
 
@@ -71,8 +84,10 @@ namespace RuthlessConquest {
             foreach (Planet planet2 in Planets) {
                 planet2.DrawPlanet(colorTransform);
             }
-            foreach (Satellite satellite in Satellites) {
-                satellite.Draw(colorTransform);
+            foreach (Planet planet in Planets) {
+                foreach (Satellite satellite in planet.Satellites) {
+                    satellite.Draw(colorTransform);
+                }
             }
             foreach (Planet planet3 in Planets) {
                 planet3.DrawOverlays(colorTransform);

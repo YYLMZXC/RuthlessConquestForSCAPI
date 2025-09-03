@@ -56,7 +56,7 @@ namespace RuthlessConquest {
             }
         }
 
-        public IEnumerable<Satellite> Satellites => PlanetsModule.Satellites.Where(s => s.Planet == this);
+        public HashSet<Satellite> Satellites => [];
 
         public Planet() {
             Body = new Body();
@@ -108,12 +108,27 @@ namespace RuthlessConquest {
                     break;
                 default: throw new InvalidOperationException();
             }
+            PlanetsModule planetsModule = Game.PlanetsModule;
+            planetsModule.publicPlanets.Add(this);
+            planetsModule.FactionOwnPlanets[(int)Faction].Add(this);
+            if (IsSpecial) {
+                planetsModule.SpecialPlanets.Add(this);
+            }
             Body.RepelFactor = Game.CreationParameters.PlanetRepelFactor;
             Body.GridRadius = GetRadius(SizeClass) * 2;
             Radius = GetRadius(SizeClass);
             ProductionPeriod += (int)(MathUtils.Hash((uint)Position.X) % 7);
             Color1 = Color2 = GetColor(Faction);
             ColorFactor = 1f;
+        }
+
+        public override void OnRemoved() {
+            PlanetsModule planetsModule = Game.PlanetsModule;
+            planetsModule.publicPlanets.Remove(this);
+            planetsModule.FactionOwnPlanets[(int)Faction].Remove(this);
+            if (IsSpecial) {
+                planetsModule.SpecialPlanets.Remove(this);
+            }
         }
 
         public int GetSatelliteCost() {
@@ -142,6 +157,8 @@ namespace RuthlessConquest {
         }
 
         public void ChangeOwner(Faction faction) {
+            Game.PlanetsModule.FactionOwnPlanets[(int)Faction].Remove(this);
+            Game.PlanetsModule.FactionOwnPlanets[(int)faction].Add(this);
             if (PlayersModule.ControllingPlayer != null) {
                 if (Faction == PlayersModule.ControllingPlayer.Faction
                     && faction != PlayersModule.ControllingPlayer.Faction) {
@@ -203,7 +220,7 @@ namespace RuthlessConquest {
                 if (StepModule.StepIndex % num3 == 0) {
                     ShipsCount--;
                 }
-                ProductionRateForDisplay = -3600f / num3;
+                ProductionRateForDisplay = ShipsCount == MaxShipsCount ? 0f : -3600f / num3;
             }
             if (ContinuousOrderRoute != null
                 && ShipsCount > 0

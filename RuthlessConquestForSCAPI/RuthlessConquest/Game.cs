@@ -7,11 +7,11 @@ namespace RuthlessConquest {
     public class Game : ISerializable {
         public DynamicArray<Module> publicModules = new();
 
-        public DynamicArray<Entity> publicEntities = new();
+        public HashSet<Entity> publicEntities = new();
 
         public ReadOnlyList<Module> Modules => new(publicModules);
 
-        public ReadOnlyList<Entity> Entities => new(publicEntities);
+        public HashSet<Entity> Entities => publicEntities;
 
         public StepModule StepModule { get; }
 
@@ -82,10 +82,16 @@ namespace RuthlessConquest {
         }
 
         public void AddEntity(Entity entity) {
-            AddEntity(publicEntities.Count, entity);
+            if (entity.Game != null) {
+                throw new InvalidOperationException();
+            }
+            publicEntities.Add(entity);
+            entity.Game = this;
+            EntityAdded?.Invoke(entity);
+            entity.OnAdded();
         }
 
-        public void AddEntity(int index, Entity entity) {
+        /*public void AddEntity(int index, Entity entity) {
             if (entity.Game != null) {
                 throw new InvalidOperationException();
             }
@@ -93,7 +99,7 @@ namespace RuthlessConquest {
             entity.Game = this;
             EntityAdded?.Invoke(entity);
             entity.OnAdded();
-        }
+        }*/
 
         public void RemoveEntity(Entity entity) {
             if (entity.Game != this) {

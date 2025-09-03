@@ -159,9 +159,8 @@ namespace RuthlessConquest {
                             || pd2.Type != player2.Type
                             || pd2.Name != player2.Name
                             || pd2.Platform != player2.Platform) {
-                            int index = Game.Entities.IndexOf(player2);
                             Game.RemoveEntity(player2);
-                            Game.AddEntity(index, Player.CreatePlayer(pd2));
+                            Game.AddEntity(Player.CreatePlayer(pd2));
                         }
                     }
                     else {

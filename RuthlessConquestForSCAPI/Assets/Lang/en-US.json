@@ -231,6 +231,10 @@
     "1": "ANTARANS ATTACK!",
     "2": "REINFORCEMENTS ARRIVE!"
   },
+  "RCPlayersModule": {
+    "1": "{0} is victorious!",
+    "2": "{0} defeated!"
+  },
   "RCHumanPlayer": {
     "1": "Continuous order cleared",
     "2": "No route found",

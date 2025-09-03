@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Engine;
 using Engine.Graphics;
 using Engine.OldSerialization;
@@ -95,6 +96,39 @@ namespace RuthlessConquest {
                 global::RuthlessConquest.Platform.Steam => Textures.Gui.SteamLogo,
                 _ => null
             };
+        }
+
+        public override void OnAdded() {
+            if (Faction == Faction.Neutral) {
+                throw new InvalidOperationException();
+            }
+            PlayersModule playersModule = Game.PlayersModule;
+            if (Faction == Faction.None) {
+                playersModule.publicSpectators.Add(this);
+                //playersModule.publicSpectators = new DynamicArray<Player>(playersModule.publicSpectators.OrderBy(p => p.Guid.ToString()));
+                playersModule.publicSpectators.Sort((p1, p2) => p1.Guid.CompareTo(p2.Guid.ToString()));
+            }
+            else {
+                if (playersModule.publicPlayers.Any(p => p.Faction == Faction)) {
+                    throw new InvalidOperationException();
+                }
+                playersModule.publicPlayers.Add(this);
+                playersModule.publicPlayers = new DynamicArray<Player>(playersModule.publicPlayers.OrderBy(p => p.Guid.ToString()));
+                //playersModule.publicPlayers.Sort((p1, p2) => p1.Guid.CompareTo(p2.Guid.ToString()));
+            }
+            if (Guid == SettingsManager.PlayerGuid
+                && this is HumanPlayer humanPlayer) {
+                playersModule.ControllingPlayer = humanPlayer;
+            }
+        }
+
+        public override void OnRemoved() {
+            PlayersModule playersModule = Game.PlayersModule;
+            playersModule.publicPlayers.Remove(this);
+            playersModule.publicSpectators.Remove(this);
+            if (this == playersModule.ControllingPlayer) {
+                playersModule.ControllingPlayer = null;
+            }
         }
     }
 }

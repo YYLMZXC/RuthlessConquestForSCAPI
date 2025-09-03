@@ -57,8 +57,15 @@ namespace RuthlessConquest {
         }
 
         public override void OnAdded() {
+            Game.ShipsModule.Ships.Add(this);
+            Game.ShipsModule.FactionOwnShips[GiftToFaction == Faction.None ? (int)Faction : (int)GiftToFaction]++;
             Body.GridRadius = 90;
             Body.RepelFactor = Game.CreationParameters.ShipRepelFactor;
+        }
+
+        public override void OnRemoved() {
+            Game.ShipsModule.Ships.Remove(this);
+            Game.ShipsModule.FactionOwnShips[GiftToFaction == Faction.None ? (int)Faction : (int)GiftToFaction]--;
         }
 
         public void Step() {

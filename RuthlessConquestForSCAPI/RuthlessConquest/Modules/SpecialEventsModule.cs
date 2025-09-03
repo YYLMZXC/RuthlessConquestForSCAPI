@@ -101,11 +101,9 @@ namespace RuthlessConquest {
 
         public int GetFactionStrength(Faction faction) {
             int period = Game.CreationParameters.PlanetValue * 60;
-            int num = ShipsModule.CountFactionShips(faction);
-            int num2 = PlanetsModule.Planets.Where(p => p.Faction == faction).Sum(p => period / p.ProductionPeriod);
-            int num3 = Game.CreationParameters.SatelliteValue
-                * Game.Entities.OfType<Satellite>().Count(s => s.Planet != null && s.Planet.Faction == faction);
-            return num + num2 + num3;
+            return ShipsModule.FactionOwnShips[(int)faction]
+                + PlanetsModule.FactionOwnPlanets[(int)faction]
+                    .Sum(p => p.ShipsCount + period / p.ProductionPeriod + p.Satellites.Count * Game.CreationParameters.SatelliteValue);
         }
     }
 }

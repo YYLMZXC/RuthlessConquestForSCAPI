@@ -5,14 +5,14 @@ using Engine.Graphics;
 
 namespace RuthlessConquest {
     public class ShipsModule : Module {
-        public DynamicArray<Ship> publicShips = [];
+        public HashSet<Ship> publicShips = [];
 
-        public DynamicArray<Ship> TmpShipList = [];
-
-        public ReadOnlyList<Ship> Ships => new(publicShips);
+        //public DynamicArray<Ship> TmpShipList = [];
+        public HashSet<Ship> Ships => publicShips;
+        public int[] FactionOwnShips = new int[7];
 
         public ShipsModule(Game game) : base(game) {
-            game.EntityAdded += delegate(Entity e) {
+            /*game.EntityAdded += delegate(Entity e) {
                 if (e is Ship item) {
                     publicShips.Add(item);
                 }
@@ -21,7 +21,7 @@ namespace RuthlessConquest {
                 if (e is Ship item2) {
                     publicShips.Remove(item2);
                 }
-            };
+            };*/
         }
 
         public void SendShips(Planet source, Planet destination, int count, Faction giftToFaction) {
@@ -100,20 +100,17 @@ namespace RuthlessConquest {
             CameraModule.PrimitivesRenderer.Flush(CameraModule.WorldToScreenMatrix * PrimitivesRenderer2D.ViewportMatrix());
         }
 
-        public int CountFactionShips(Faction faction) {
-            int num = PlanetsModule.Planets.Where(p => p.Faction == faction).Sum(p => p.ShipsCount);
-            int num2 = Ships.Where(s => s.Faction == faction).Count();
-            return num + num2;
-        }
+        public int CountFactionShips(Faction faction) =>
+            PlanetsModule.FactionOwnPlanets[(int)faction].Sum(p => p.ShipsCount) + FactionOwnShips[(int)faction];
 
         public bool TestReachability(Point2 p1, Point2 p2) => IntMath.ApproxDistance(p1, p2) <= Game.CreationParameters.ShipRange;
 
         public void Step() {
-            TmpShipList.Clear();
-            TmpShipList.AddRange(publicShips);
-            foreach (Ship tmpShip in TmpShipList) {
-                if (tmpShip.Game == Game) {
-                    tmpShip.Step();
+            //TmpShipList.Clear();
+            //TmpShipList.AddRange(publicShips);
+            foreach (Ship ship in publicShips) {
+                if (ship.Game == Game) {
+                    ship.Step();
                 }
             }
         }

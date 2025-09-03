@@ -110,6 +110,7 @@ namespace RuthlessConquest {
         }
 
         public override void OnAdded() {
+            base.OnAdded();
             BlinkPlanets = IsControllingPlayer;
         }
 
