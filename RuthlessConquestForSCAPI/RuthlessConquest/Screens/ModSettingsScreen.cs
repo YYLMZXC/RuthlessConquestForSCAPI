@@ -6,6 +6,7 @@ namespace RuthlessConquest {
         public ButtonWidget LobbyServersButton;
         public ButtonWidget DisplayOptimalResultOfShipSentButton;
         public ButtonWidget DisplayProductionRateOfPlanetsButton;
+        public ButtonWidget DisplayPlayerStatisticsButton;
         public ButtonWidget FeedbackButton;
         public ButtonWidget BackButton;
         public const string fName = "RCModSettingsScreen";
@@ -98,6 +99,26 @@ namespace RuthlessConquest {
             };
             displayProductionRateOfPlanetsPanel.Children.Add(DisplayProductionRateOfPlanetsButton);
             settingsPanel.Children.Add(displayProductionRateOfPlanetsPanel);
+            UniformSpacingPanelWidget displayPlayerStatisticsPanel = new() {
+                Margin = new Vector2(0f, 3f),
+                Children = {
+                    new LabelWidget {
+                        Text = LanguageControl.Get(fName, "8"),
+                        HorizontalAlignment = WidgetAlignment.Far,
+                        VerticalAlignment = WidgetAlignment.Center,
+                        Margin = new Vector2(20f, 0f)
+                    }
+                }
+            };
+            DisplayPlayerStatisticsButton = new BevelledButtonWidget {
+                Text = SettingsManager.DisplayPlayerStatistics ? LanguageControl.Enable : LanguageControl.Disable,
+                Margin = new Vector2(20f, 0f),
+                HorizontalAlignment = WidgetAlignment.Near,
+                VerticalAlignment = WidgetAlignment.Center,
+                Size = new Vector2(float.PositiveInfinity, 60f)
+            };
+            displayPlayerStatisticsPanel.Children.Add(DisplayPlayerStatisticsButton);
+            settingsPanel.Children.Add(displayPlayerStatisticsPanel);
             UniformSpacingPanelWidget feedbackPanel = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -149,6 +170,10 @@ namespace RuthlessConquest {
                 DisplayProductionRateOfPlanetsButton.Text = SettingsManager.DisplayProductionRateOfPlanets
                     ? LanguageControl.Enable
                     : LanguageControl.Disable;
+            }
+            if (DisplayPlayerStatisticsButton.IsClicked) {
+                SettingsManager.DisplayPlayerStatistics = !SettingsManager.DisplayPlayerStatistics;
+                DisplayPlayerStatisticsButton.Text = SettingsManager.DisplayPlayerStatistics ? LanguageControl.Enable : LanguageControl.Disable;
             }
             if (FeedbackButton.IsClicked) {
                 WebBrowserManager.LaunchBrowser("https://gitee.com/Xiaofengdizhu/RuthlessConquestForSCAPI/issues");

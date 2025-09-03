@@ -113,8 +113,8 @@ namespace RuthlessConquest {
                     throw new InvalidOperationException();
                 }
                 playersModule.publicPlayers.Add(this);
-                playersModule.publicPlayers = new DynamicArray<Player>(playersModule.publicPlayers.OrderBy(p => p.Guid.ToString()));
-                //playersModule.publicPlayers.Sort((p1, p2) => p1.Guid.CompareTo(p2.Guid.ToString()));
+                //playersModule.publicPlayers = new DynamicArray<Player>(playersModule.publicPlayers.OrderBy(p => p.Guid.ToString()));
+                playersModule.publicPlayers.Sort((p1, p2) => p1.Guid.CompareTo(p2.Guid));
             }
             if (Guid == SettingsManager.PlayerGuid
                 && this is HumanPlayer humanPlayer) {
