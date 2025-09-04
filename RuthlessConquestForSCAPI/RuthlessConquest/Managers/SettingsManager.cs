@@ -73,6 +73,7 @@ namespace RuthlessConquest {
         public static bool DisplayProductionRateOfPlanets { get; set; }
 
         public static bool DisplayPlayerStatistics { get; set; }
+        public static bool DisplayMoreNotices { get; set; }
 
         public static void Initialize() {
             PlayerName = string.Empty;
@@ -104,6 +105,7 @@ namespace RuthlessConquest {
             DisplayOptimalResultOfShipSent = false;
             DisplayProductionRateOfPlanets = false;
             DisplayPlayerStatistics = false;
+            DisplayMoreNotices = false;
             //Window.Deactivated += SaveSettings;
         }
 

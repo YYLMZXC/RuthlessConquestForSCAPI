@@ -7,6 +7,7 @@ namespace RuthlessConquest {
         public ButtonWidget DisplayOptimalResultOfShipSentButton;
         public ButtonWidget DisplayProductionRateOfPlanetsButton;
         public ButtonWidget DisplayPlayerStatisticsButton;
+        public ButtonWidget DisplayMoreNoticesButton;
         public ButtonWidget FeedbackButton;
         public ButtonWidget BackButton;
         public const string fName = "RCModSettingsScreen";
@@ -119,6 +120,26 @@ namespace RuthlessConquest {
             };
             displayPlayerStatisticsPanel.Children.Add(DisplayPlayerStatisticsButton);
             settingsPanel.Children.Add(displayPlayerStatisticsPanel);
+            UniformSpacingPanelWidget displayMoreNoticesPanel = new() {
+                Margin = new Vector2(0f, 3f),
+                Children = {
+                    new LabelWidget {
+                        Text = LanguageControl.Get(fName, "9"),
+                        HorizontalAlignment = WidgetAlignment.Far,
+                        VerticalAlignment = WidgetAlignment.Center,
+                        Margin = new Vector2(20f, 0f)
+                    }
+                }
+            };
+            DisplayMoreNoticesButton = new BevelledButtonWidget {
+                Text = SettingsManager.DisplayMoreNotices ? LanguageControl.Enable : LanguageControl.Disable,
+                Margin = new Vector2(20f, 0f),
+                HorizontalAlignment = WidgetAlignment.Near,
+                VerticalAlignment = WidgetAlignment.Center,
+                Size = new Vector2(float.PositiveInfinity, 60f)
+            };
+            displayMoreNoticesPanel.Children.Add(DisplayMoreNoticesButton);
+            settingsPanel.Children.Add(displayMoreNoticesPanel);
             UniformSpacingPanelWidget feedbackPanel = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -174,6 +195,10 @@ namespace RuthlessConquest {
             if (DisplayPlayerStatisticsButton.IsClicked) {
                 SettingsManager.DisplayPlayerStatistics = !SettingsManager.DisplayPlayerStatistics;
                 DisplayPlayerStatisticsButton.Text = SettingsManager.DisplayPlayerStatistics ? LanguageControl.Enable : LanguageControl.Disable;
+            }
+            if (DisplayMoreNoticesButton.IsClicked) {
+                SettingsManager.DisplayMoreNotices = !SettingsManager.DisplayMoreNotices;
+                DisplayMoreNoticesButton.Text = SettingsManager.DisplayMoreNotices ? LanguageControl.Enable : LanguageControl.Disable;
             }
             if (FeedbackButton.IsClicked) {
                 WebBrowserManager.LaunchBrowser("https://gitee.com/Xiaofengdizhu/RuthlessConquestForSCAPI/issues");

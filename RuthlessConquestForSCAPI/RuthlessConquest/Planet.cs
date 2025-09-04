@@ -8,6 +8,18 @@ using Color = Engine.Color;
 
 namespace RuthlessConquest {
     public class Planet : Entity {
+        public struct SentShipNotice {
+            public int StepIndex;
+            public Vector2 Position;
+            public int Count;
+
+            public SentShipNotice(int stepIndex, Vector2 position, int count) {
+                StepIndex = stepIndex;
+                Position = position;
+                Count = count;
+            }
+        }
+
         //public static Dictionary<int, string> CountStrings = new();
         public static DepthStencilState RangeFillDepthStencilState = new() {
             DepthBufferFunction = CompareFunction.NotEqual, DepthBufferTestEnable = true, DepthBufferWriteEnable = true
@@ -56,7 +68,10 @@ namespace RuthlessConquest {
             }
         }
 
-        public HashSet<Satellite> Satellites => [];
+        public HashSet<Satellite> _satellites = [];
+        public HashSet<Satellite> Satellites => _satellites;
+        public HashSet<SentShipNotice> _sentShipsNotices = [];
+        public HashSet<SentShipNotice> SentShipsNotices => _sentShipsNotices;
 
         public Planet() {
             Body = new Body();
@@ -442,6 +457,20 @@ namespace RuthlessConquest {
                     );
                 }
             }
+            if (NoProductionSteps > 0
+                && !IsControllingPlayerPlanet
+                && Faction != Faction.Neutral
+                && SettingsManager.DisplayProductionRateOfPlanets) {
+                fontBatch2D.QueueText(
+                    $"{NoProductionSteps / 60f:0}s",
+                    new Vector2(Position),
+                    0f,
+                    Color.Gray,
+                    TextAnchor.Center,
+                    new Vector2(7.5f),
+                    new Vector2(0f, 0f)
+                );
+            }
             if (ShowRangeDisc && Game.CreationParameters.ShipRange < 20000) {
                 DrawingUtils.QueueRangeDisc(
                     CameraModule.PrimitivesRenderer.FlatBatch(2, RangeFillDepthStencilState),
@@ -461,6 +490,22 @@ namespace RuthlessConquest {
                     GetColor(Faction) * 0.3f,
                     true
                 );
+            }
+            if (SettingsManager.DisplayMoreNotices
+                && SentShipsNotices.Count > 0) {
+                SentShipsNotices.RemoveWhere(notice => StepModule.StepIndex - notice.StepIndex > 150);
+                Console.WriteLine(SentShipsNotices.Count);
+                foreach (SentShipNotice notice in SentShipsNotices) {
+                    fontBatch2D.QueueText(
+                        notice.Count.ToString(),
+                        notice.Position,
+                        0f,
+                        Color.White,
+                        TextAnchor.Center,
+                        new Vector2(9.5f),
+                        new Vector2(0f, 0f)
+                    );
+                }
             }
             if (!ShowHighlight
                 || !IsControllingPlayerPlanet

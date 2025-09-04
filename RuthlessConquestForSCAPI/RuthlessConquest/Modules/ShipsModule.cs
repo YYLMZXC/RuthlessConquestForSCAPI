@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Engine;
@@ -36,13 +37,18 @@ namespace RuthlessConquest {
                 return;
             }
             Point2 point = route.First().Position - source.Position;
-            int num = IntMath.ApproxLength(point);
-            Point2 point2 = num > 0 ? point * source.Radius / num / 2 : Point2.Zero;
+            int length = IntMath.ApproxLength(point);
+            Point2 point2 = length > 0 ? point * source.Radius / length / 2 : Point2.Zero;
             for (int i = 0; i < count; i++) {
                 Point2 position = source.Position + point2 + new Point2(StepModule.Random.Int(-100, 100), StepModule.Random.Int(-100, 100));
                 Game.AddEntity(new Ship(source.Faction, giftToFaction, position, source, route));
             }
             source.ShipsCount -= count;
+            if (SettingsManager.DisplayMoreNotices) {
+                float h = source.Radius + 100;
+                Vector2 position = new(source.Position.X + h * point.X / length, source.Position.Y + h * point.Y / length);
+                source.SentShipsNotices.Add(new Planet.SentShipNotice(StepModule.StepIndex, position, count));
+            }
             float volume = MathUtils.Lerp(0f, 0.5f, MathUtils.Saturate(0.01f * (count - 7)));
             float pitch = MathUtils.Lerp(1f, 0.5f, MathUtils.Saturate(0.003f * (count - 100)));
             float pan = MathUtils.Clamp(0.8f * (source.Position.X - Game.WorldSize.X / 2) / (Game.WorldSize.X / 2), -1f, 1f);

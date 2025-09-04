@@ -76,7 +76,8 @@
     "5": "Feedback",
     "6": "DISPLAY OPTIMAL RESULT OF SHIP SENT",
     "7": "DISPLAY PRODUCTION RATE OF PLANETS",
-    "8": "DISPLAY PLAYER STATISTICS"
+    "8": "DISPLAY PLAYER STATISTICS",
+    "9": "DISPLAY MORE NOTICES"
   },
   "RCCreditsScreen": {
     "1": "RUTHLESS CONQUEST",
@@ -230,7 +231,10 @@
   ],
   "RCSpecialEventsModule": {
     "1": "ANTARANS ATTACK!",
-    "2": "REINFORCEMENTS ARRIVE!"
+    "2": "REINFORCEMENTS ARRIVE!",
+    "3": "ANTARANS ATTACK! ({0})",
+    "4": "REINFORCEMENTS ARRIVE! ({0})",
+    "5": "Outside ships will arrive in {0}s"
   },
   "RCPlayersModule": {
     "1": "{0} is victorious!",

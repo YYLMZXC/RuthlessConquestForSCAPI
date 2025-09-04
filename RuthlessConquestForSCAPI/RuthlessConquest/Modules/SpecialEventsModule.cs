@@ -6,6 +6,8 @@ using Game;
 namespace RuthlessConquest {
     public class SpecialEventsModule : Module {
         public int NextEventStep;
+        public int LastEventStep;
+        public bool FirstEventHappened;
         public const string fName = "RCSpecialEventsModule";
 
         public SpecialEventsModule(Game game) : base(game) { }
@@ -20,7 +22,28 @@ namespace RuthlessConquest {
 
         public void Step() {
             if (NextEventStep == 0) {
+                LastEventStep = StepModule.StepIndex;
                 NextEventStep = StepModule.StepIndex + Game.CreationParameters.SpecialEventsPeriod * StepModule.Random.Int(20, 40) / 10 * 60;
+            }
+            if (SettingsManager.DisplayMoreNotices) {
+                if (FirstEventHappened) {
+                    if (StepModule.StepIndex - LastEventStep == Game.CreationParameters.SpecialEventsPeriod * 15 / 10 * 60 - 1) {
+                        Game.Screen.MessagesListWidget.AddMessage(
+                            string.Format(LanguageControl.Get(fName, "5"), Game.CreationParameters.SpecialEventsPeriod * 5 / 10),
+                            Color.LightGray,
+                            true
+                        );
+                    }
+                }
+                else {
+                    if (StepModule.StepIndex - LastEventStep == Game.CreationParameters.SpecialEventsPeriod * 20 / 10 * 60 - 1) {
+                        Game.Screen.MessagesListWidget.AddMessage(
+                            string.Format(LanguageControl.Get(fName, "5"), Game.CreationParameters.SpecialEventsPeriod * 20 / 10),
+                            Color.LightGray,
+                            true
+                        );
+                    }
+                }
             }
             if (StepModule.StepIndex >= NextEventStep) {
                 if (StepModule.Random.Int() % 2 == 0) {
@@ -29,6 +52,8 @@ namespace RuthlessConquest {
                 else {
                     SendReinforcements();
                 }
+                FirstEventHappened = true;
+                LastEventStep = StepModule.StepIndex;
                 NextEventStep = StepModule.StepIndex + Game.CreationParameters.SpecialEventsPeriod * StepModule.Random.Int(15, 20) / 10 * 60;
             }
         }
@@ -67,10 +92,15 @@ namespace RuthlessConquest {
             int num4 = -num2 * Game.CreationParameters.AliensFactors.Y / 100;
             int z = Game.CreationParameters.AliensFactors.Z;
             int num5 = MathUtils.Clamp(num3 + num4 + z, 150, 700);
+            int totalShipsCount = 0;
             foreach (Planet item in dynamicArray2) {
-                ShipsModule.SendOutsideShips(Faction.Neutral, item, num5 / dynamicArray2.Count);
+                int shipsCount = num5 / dynamicArray2.Count;
+                totalShipsCount += shipsCount;
+                ShipsModule.SendOutsideShips(Faction.Neutral, item, shipsCount);
             }
-            Game.Screen.AliensAttackMessageWidget.SetMessage(LanguageControl.Get(fName, "1"));
+            Game.Screen.AliensAttackMessageWidget.SetMessage(
+                SettingsManager.DisplayMoreNotices ? string.Format(LanguageControl.Get(fName, "3"), totalShipsCount) : LanguageControl.Get(fName, "1")
+            );
             AudioManager.PlaySound(Sounds.Aliens, false);
         }
 
@@ -94,7 +124,10 @@ namespace RuthlessConquest {
                 int z = Game.CreationParameters.ReinforcementsFactors.Z;
                 int shipsCount = MathUtils.Clamp(num2 + num3 + z, 150, 700);
                 ShipsModule.SendOutsideShips(faction, destination, shipsCount);
-                Game.Screen.ReinforcementsMessageWidget.SetMessage(faction, LanguageControl.Get(fName, "2"));
+                Game.Screen.ReinforcementsMessageWidget.SetMessage(
+                    faction,
+                    SettingsManager.DisplayMoreNotices ? string.Format(LanguageControl.Get(fName, "4"), shipsCount) : LanguageControl.Get(fName, "2")
+                );
                 AudioManager.PlaySound(Sounds.Reinforcements, false);
             }
         }

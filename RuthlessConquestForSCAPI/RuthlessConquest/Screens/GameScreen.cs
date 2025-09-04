@@ -28,7 +28,9 @@ namespace RuthlessConquest {
                 Children.Add(publicPlayerLabels[i]);
             }
             MessagesListWidget = new MessagesListWidget {
-                HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Far, Margin = new Vector2(0f, 36f)
+                HorizontalAlignment = WidgetAlignment.Center,
+                VerticalAlignment = WidgetAlignment.Far,
+                Margin = new Vector2(0f, SettingsManager.DisplayPlayerStatistics ? 72f : 36f)
             };
             Children.Add(MessagesListWidget);
             Children.Add(
