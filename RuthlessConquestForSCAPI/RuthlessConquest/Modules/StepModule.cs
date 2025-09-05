@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using Engine;
 using Engine.OldSerialization;
+using Game;
 
 namespace RuthlessConquest {
     public class StepModule : Module {
         public bool StepInProgress;
-
         public double StepsToTake;
-
         public Random publicRandom = new(0);
+        public const string fName = "RCStepModule";
 
         public Random Random {
             get {
@@ -22,11 +22,8 @@ namespace RuthlessConquest {
         }
 
         public int StepIndex { get; set; }
-
         public int MaxAllowedStepIndex { get; set; }
-
         public bool IsGameStarted { get; set; }
-
         public int GameStartStepIndex { get; set; }
 
         public int CountdownStepsLeft {
@@ -39,13 +36,9 @@ namespace RuthlessConquest {
         }
 
         public double ConnectionInterruptionStartTime { get; set; }
-
         public DynamicArray<TickMessage> IncomingTickMessages { get; } = new();
-
         public DynamicArray<Order> OutgoingOrders { get; } = new();
-
         public DynamicArray<GameStateHashMessage> OutgoingStateHashMessages { get; } = new();
-
         public StepModule(Game game) : base(game) { }
 
         public override void Serialize(InputArchive archive) {
@@ -63,11 +56,14 @@ namespace RuthlessConquest {
         public void Update() {
             float num = ConnectionInterruptionStartTime > 0.0 ? (float)(Time.FrameStartTime - ConnectionInterruptionStartTime) : 0f;
             if (num > 3f) {
-                Game.Screen.ConnectionInterruptionMessageWidget.SetMessage($"CONNECTION INTERRUPTED...  {num:0}s", Color.White);
+                Game.Screen.ConnectionInterruptionMessageWidget.SetMessage(
+                    string.Format(LanguageControl.Get(fName, "1"), num.ToString("0")),
+                    Color.White
+                );
             }
             else if (MaxAllowedStepIndex > StepIndex + 300) {
                 Game.Screen.ConnectionInterruptionMessageWidget.SetMessage(
-                    $"CATCHING UP... {(MaxAllowedStepIndex - StepIndex) / 60f:0}s",
+                    string.Format(LanguageControl.Get(fName, "2"), ((MaxAllowedStepIndex - StepIndex) / 60f).ToString("0")),
                     Color.White
                 );
             }
@@ -145,8 +141,8 @@ namespace RuthlessConquest {
                         Game.RemoveEntity(player);
                         if (player.Type == PlayerType.Human) {
                             string text = player.Faction == Faction.None
-                                ? $"Spectator {player.Name} disconnected ({PlayersModule.Spectators.Count})"
-                                : player.Name + " disconnected";
+                                ? string.Format(LanguageControl.Get(fName, "3"), player.Name, PlayersModule.Spectators.Count)
+                                : string.Format(LanguageControl.Get(fName, "4"), player.Name);
                             Game.Screen.MessagesListWidget.AddMessage(text, Player.GetColor(player.Faction), true);
                         }
                     }
@@ -171,8 +167,8 @@ namespace RuthlessConquest {
                         && pd2.Type == PlayerType.Human
                         && player2 == null) {
                         string text2 = pd2.Faction == Faction.None
-                            ? $"Spectator {pd2.Name} connected ({PlayersModule.Spectators.Count})"
-                            : pd2.Name + " connected";
+                            ? string.Format(LanguageControl.Get(fName, "5"), pd2.Name, PlayersModule.Spectators.Count)
+                            : string.Format(LanguageControl.Get(fName, "6"), pd2.Name);
                         Game.Screen.MessagesListWidget.AddMessage(text2, Player.GetColor(pd2.Faction), true);
                     }
                 }

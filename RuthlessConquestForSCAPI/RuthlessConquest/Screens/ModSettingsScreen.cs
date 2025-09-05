@@ -173,6 +173,18 @@ namespace RuthlessConquest {
             scrollPanel.ScrollPosition = 0f;
         }
 
+        public override void Enter(object[] parameters) {
+            LobbyServersButton.Text = string.Format(LanguageControl.Get(fName, "3"), SettingsManager.LobbyServers.Count);
+            DisplayOptimalResultOfShipSentButton.Text = SettingsManager.DisplayOptimalResultOfShipSent
+                ? LanguageControl.Enable
+                : LanguageControl.Disable;
+            DisplayProductionRateOfPlanetsButton.Text = SettingsManager.DisplayProductionRateOfPlanets
+                ? LanguageControl.Enable
+                : LanguageControl.Disable;
+            DisplayPlayerStatisticsButton.Text = SettingsManager.DisplayPlayerStatistics ? LanguageControl.Enable : LanguageControl.Disable;
+            DisplayMoreNoticesButton.Text = SettingsManager.DisplayMoreNotices ? LanguageControl.Enable : LanguageControl.Disable;
+        }
+
         public override void Update() {
             if (LobbyServersButton.IsClicked) {
                 DialogsManager.ShowDialog(

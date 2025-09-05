@@ -39,7 +39,7 @@ namespace RuthlessConquest {
                             ? string.Format(
                                 format,
                                 sum,
-                                $"Math.Min({TargetPlanet.ShipsCount}→{TargetPlanet.ShipsCount + sum}, Planet.MaxShipsCapacity)"
+                                $"{TargetPlanet.ShipsCount}→{Math.Min(TargetPlanet.ShipsCount + sum, Planet.MaxShipsCapacity)}"
                             )
                             : string.Format(format, sum);
                         break;
@@ -49,7 +49,7 @@ namespace RuthlessConquest {
                             ? string.Format(
                                 format,
                                 sum / 2,
-                                $"Math.Min({TargetPlanet.ShipsCount}→{TargetPlanet.ShipsCount + sum / 2}, Planet.MaxShipsCapacity)"
+                                $"{TargetPlanet.ShipsCount}→{Math.Min(TargetPlanet.ShipsCount + sum / 2, Planet.MaxShipsCapacity)}"
                             )
                             : string.Format(format, sum / 2);
                         break;
@@ -59,7 +59,7 @@ namespace RuthlessConquest {
                             ? string.Format(
                                 format,
                                 sum / 5,
-                                $"Math.Min({TargetPlanet.ShipsCount}→{TargetPlanet.ShipsCount + sum / 5}, Planet.MaxShipsCapacity)"
+                                $"{TargetPlanet.ShipsCount}→{Math.Min(TargetPlanet.ShipsCount + sum / 5, Planet.MaxShipsCapacity)}"
                             )
                             : string.Format(format, sum / 5);
                         break;

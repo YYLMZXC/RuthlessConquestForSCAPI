@@ -105,16 +105,16 @@ namespace RuthlessConquest {
             PlayersModule playersModule = Game.PlayersModule;
             if (Faction == Faction.None) {
                 playersModule.publicSpectators.Add(this);
-                //playersModule.publicSpectators = new DynamicArray<Player>(playersModule.publicSpectators.OrderBy(p => p.Guid.ToString()));
-                playersModule.publicSpectators.Sort((p1, p2) => p1.Guid.CompareTo(p2.Guid.ToString()));
+                playersModule.publicSpectators = new DynamicArray<Player>(playersModule.publicSpectators.OrderBy(p => p.Guid.ToString()));
+                //playersModule.publicSpectators.Sort((p1, p2) => p1.Guid.CompareTo(p2.Guid));
             }
             else {
                 if (playersModule.publicPlayers.Any(p => p.Faction == Faction)) {
                     throw new InvalidOperationException();
                 }
                 playersModule.publicPlayers.Add(this);
-                //playersModule.publicPlayers = new DynamicArray<Player>(playersModule.publicPlayers.OrderBy(p => p.Guid.ToString()));
-                playersModule.publicPlayers.Sort((p1, p2) => p1.Guid.CompareTo(p2.Guid));
+                playersModule.publicPlayers = new DynamicArray<Player>(playersModule.publicPlayers.OrderBy(p => p.Guid.ToString()));
+                //playersModule.publicPlayers.Sort((p1, p2) => p1.Guid.CompareTo(p2.Guid));
             }
             if (Guid == SettingsManager.PlayerGuid
                 && this is HumanPlayer humanPlayer) {

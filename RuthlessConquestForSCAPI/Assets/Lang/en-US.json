@@ -240,6 +240,14 @@
     "1": "{0} is victorious!",
     "2": "{0} defeated!"
   },
+  "RCStepModule": {
+    "1": "CONNECTION INTERRUPTED...  {0}s",
+    "2": "CATCHING UP... {0}s",
+    "3": "Spectator {0} disconnected ({1})",
+    "4": "{0} disconnected",
+    "5": "Spectator {0} connected ({1})",
+    "6": "{0} connected"
+  },
   "RCHumanPlayer": {
     "1": "Continuous order cleared",
     "2": "No route found",

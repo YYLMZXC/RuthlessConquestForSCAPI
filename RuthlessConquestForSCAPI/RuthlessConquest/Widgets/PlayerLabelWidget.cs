@@ -136,20 +136,25 @@ namespace RuthlessConquest {
                 || Player.Game == null) {
                 return;
             }
-            if (SettingsManager.DisplayPlayerStatistics
-                && Statistic1Label == null) {
-                CreateStatisticsPanel();
-                RootPanel.Children.Add(Statistic1Label);
-                RootPanel.Children.Add(Statistic2Label);
+            if (SettingsManager.DisplayPlayerStatistics) {
+                if (Player.Faction == Faction.None) {
+                    if (Statistic1Label != null) {
+                        RootPanel.Children.Remove(Statistic1Label);
+                        RootPanel.Children.Remove(Statistic2Label);
+                    }
+                }
+                else if (Statistic1Label == null) {
+                    CreateStatisticsPanel();
+                    RootPanel.Children.Add(Statistic1Label);
+                    RootPanel.Children.Add(Statistic2Label);
+                }
             }
             UpdateAlignment();
-            bool flag = Player.Status < FactionStatus.Undecided;
-            if (PanelRectangle != null) {
-                PanelRectangle.FillColor = Player.GetColor(Player.Faction);
-            }
+            bool lost = Player.Status < FactionStatus.Undecided;
+            PanelRectangle?.FillColor = Player.GetColor(Player.Faction);
             if (FlagRectangle != null) {
                 Player.Game.PlayersModule.PlayerAddresses.TryGetValue(Player.Guid, out string addressString);
-                Player.Game.PlayersModule.PlayerAddresses.Values.Count(s => s == addressString);
+                //Player.Game.PlayersModule.PlayerAddresses.Values.Count(s => s == addressString);
                 Player.Game.PlayersModule.PlayerLocations.TryGetValue(Player.Guid, out string value);
                 Texture2D texture2D = value != null ? IpLocationManager.GetFlagTexture(value) : null;
                 if (texture2D != null
@@ -160,16 +165,16 @@ namespace RuthlessConquest {
                     ShipRectangle.IsVisible = false;
                 }
                 else {
-                    ShipRectangle.Subtexture = new Subtexture(flag ? Textures.Skull : Ship.GetTexture(Player.Faction), Vector2.Zero, Vector2.One);
+                    ShipRectangle.Subtexture = new Subtexture(lost ? Textures.Skull : Ship.GetTexture(Player.Faction), Vector2.Zero, Vector2.One);
                     ShipRectangle.FillColor = Ship.GetColor(Player.Faction);
                     ShipRectangle.IsVisible = true;
                     FlagRectangle.IsVisible = false;
                 }
             }
-            Label.Color = Player.GetColor(flag ? Faction.Neutral : Player.Faction);
+            Label.Color = Player.GetColor(lost ? Faction.Neutral : Player.Faction);
             PlatformRectangle.Subtexture = new Subtexture(Player.GetPlatformTexture(Player.Platform), Vector2.Zero, Vector2.One);
             PlatformRectangle.IsVisible = Player.GetPlatformTexture(Player.Platform) != null;
-            PlatformRectangle.FillColor = Player.GetColor(flag ? Faction.Neutral : Player.Faction);
+            PlatformRectangle.FillColor = Player.GetColor(lost ? Faction.Neutral : Player.Faction);
             string text = IsPlayerColocated(Player) ? Player.Name + "*" : Player.Name;
             Label.Text = Player.Faction == Faction.None ? "Spectating" : text;
             if (MenuRectangle != null) {
@@ -193,7 +198,8 @@ namespace RuthlessConquest {
                 SatelliteRectangle.FillColor = SatelliteClickableWidget != null && SatelliteClickableWidget.IsPressed ? Colors.Fore :
                     Player.AreSatellitesEnabled && SatelliteClickableWidget.IsEnabled ? Ship.GetColor(Player.Faction) : Colors.ForeDisabled;
             }
-            if (SettingsManager.DisplayPlayerStatistics) {
+            if (SettingsManager.DisplayPlayerStatistics
+                && Player.Faction != Faction.None) {
                 Statistic1Label.Color = Label.Color;
                 Statistic2Label.Color = Label.Color;
                 if (LabelIndex == 0) {
