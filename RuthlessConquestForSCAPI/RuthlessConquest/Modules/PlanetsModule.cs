@@ -113,9 +113,7 @@ namespace RuthlessConquest {
             }
         }
 
-        public int GetFactionPlanetsCount(Faction faction) {
-            return Planets.Where(p => p.Faction == faction).Count();
-        }
+        public int GetFactionPlanetsCount(Faction faction) => FactionOwnPlanets[(int)faction].Count;
 
         public int GetFactionProductionPercentage(Faction faction) {
             int num = 0;

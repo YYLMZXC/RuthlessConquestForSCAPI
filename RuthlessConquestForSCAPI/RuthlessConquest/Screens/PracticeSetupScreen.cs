@@ -130,9 +130,7 @@ namespace RuthlessConquest {
                     }
                 }
             };
-            SpecialEventsSlider = new SliderWidget {
-                MinValue = 0f, MaxValue = GameSetupScreen.SpecialEventsFrequency.Length - 1, Granularity = 1f, Margin = new Vector2(20f, 0f)
-            };
+            SpecialEventsSlider = new SliderWidget { MinValue = 10f, MaxValue = 500f, Granularity = 10f, Margin = new Vector2(20f, 0f) };
             obj14.Children.Add(SpecialEventsSlider);
             panel2.Children.Add(obj14);
             UniformSpacingPanelWidget obj16 = new() {
@@ -146,7 +144,7 @@ namespace RuthlessConquest {
                     }
                 }
             };
-            PlanetsCountSlider = new SliderWidget { MinValue = 12f, MaxValue = 32f, Granularity = 2f, Margin = new Vector2(20f, 0f) };
+            PlanetsCountSlider = new SliderWidget { MinValue = 4f, MaxValue = 64f, Granularity = 1f, Margin = new Vector2(20f, 0f) };
             obj16.Children.Add(PlanetsCountSlider);
             panel2.Children.Add(obj16);
             UniformSpacingPanelWidget obj18 = new() {
@@ -160,7 +158,7 @@ namespace RuthlessConquest {
                     }
                 }
             };
-            SpecialPlanetsCountSlider = new SliderWidget { MinValue = 2f, MaxValue = 6f, Granularity = 1f, Margin = new Vector2(20f, 0f) };
+            SpecialPlanetsCountSlider = new SliderWidget { MinValue = 0f, MaxValue = 20f, Granularity = 1f, Margin = new Vector2(20f, 0f) };
             obj18.Children.Add(SpecialPlanetsCountSlider);
             panel2.Children.Add(obj18);
             UniformSpacingPanelWidget obj20 = new() {
@@ -174,9 +172,7 @@ namespace RuthlessConquest {
                     }
                 }
             };
-            NeutralsPopulationSlider = new SliderWidget {
-                MinValue = 0f, MaxValue = GameSetupScreen.NeutralPopulationFactors.Length - 1, Granularity = 1f, Margin = new Vector2(20f, 0f)
-            };
+            NeutralsPopulationSlider = new SliderWidget { MinValue = 0f, MaxValue = 1500f, Granularity = 25f, Margin = new Vector2(20f, 0f) };
             obj20.Children.Add(NeutralsPopulationSlider);
             panel2.Children.Add(obj20);
             scrollPanel.Children.Add(panel2);
@@ -199,8 +195,8 @@ namespace RuthlessConquest {
             PlayersCountSlider.Value = 4f;
             PlanetsCountSlider.Value = 24f;
             SpecialPlanetsCountSlider.Value = 3f;
-            NeutralsPopulationSlider.Value = GameSetupScreen.NeutralPopulationFactors.FirstIndex(100);
-            SpecialEventsSlider.Value = GameSetupScreen.SpecialEventsFrequency.FirstIndex(100);
+            NeutralsPopulationSlider.Value = 100f;
+            SpecialEventsSlider.Value = 100f;
             scrollPanel.ScrollPosition = 0f;
         }
 
@@ -263,8 +259,8 @@ namespace RuthlessConquest {
                             GameCreationParameters.CalculateSeed(WorldSeed),
                             (int)PlanetsCountSlider.Value,
                             (int)SpecialPlanetsCountSlider.Value,
-                            GameSetupScreen.NeutralPopulationFactors[(int)NeutralsPopulationSlider.Value] * 140 / 100,
-                            7500 / GameSetupScreen.SpecialEventsFrequency[(int)SpecialEventsSlider.Value],
+                            (int)NeutralsPopulationSlider.Value * 140 / 100,
+                            7500 / (int)SpecialEventsSlider.Value,
                             (int)ShipRange,
                             1,
                             (int)PlayersCountSlider.Value,
@@ -287,10 +283,19 @@ namespace RuthlessConquest {
             ShipRangeButton.Text = Ship.GetShipRangeName(ShipRange).ToUpper();
             WorldSeedButton.Text = string.IsNullOrEmpty(WorldSeed) ? LanguageControl.Get(fName, "14") : WorldSeed;
             PlayersCountSlider.Text = PlayersCountSlider.Value.ToString(CultureInfo.InvariantCulture);
+            if (PlanetsCountSlider.Value < PlayersCountSlider.Value) {
+                PlanetsCountSlider.Value = PlayersCountSlider.Value;
+            }
+            PlanetsCountSlider.MinValue = PlayersCountSlider.Value;
             PlanetsCountSlider.Text = PlanetsCountSlider.Value.ToString(CultureInfo.InvariantCulture);
+            float maxSpecialPlanetsCount = Math.Max(PlanetsCountSlider.Value - PlayersCountSlider.Value, 0f);
+            if (SpecialPlanetsCountSlider.Value > maxSpecialPlanetsCount) {
+                SpecialPlanetsCountSlider.Value = maxSpecialPlanetsCount;
+            }
+            SpecialPlanetsCountSlider.MaxValue = maxSpecialPlanetsCount;
             SpecialPlanetsCountSlider.Text = SpecialPlanetsCountSlider.Value.ToString(CultureInfo.InvariantCulture);
-            NeutralsPopulationSlider.Text = GameSetupScreen.NeutralPopulationFactors[(int)NeutralsPopulationSlider.Value] + "%";
-            SpecialEventsSlider.Text = GameSetupScreen.SpecialEventsFrequency[(int)SpecialEventsSlider.Value] + "%";
+            NeutralsPopulationSlider.Text = $"{(int)NeutralsPopulationSlider.Value}%";
+            SpecialEventsSlider.Text = $"{(int)SpecialEventsSlider.Value}%";
         }
     }
 }

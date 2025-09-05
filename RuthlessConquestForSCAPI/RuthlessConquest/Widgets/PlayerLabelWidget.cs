@@ -16,6 +16,7 @@ namespace RuthlessConquest {
         public RectangleWidget MenuRectangle;
         public ClickableWidget MenuClickableWidget;
 
+        public StackPanelWidget RootPanel;
         public Widget OriginalContainer;
         public LabelWidget Statistic1Label;
         public LabelWidget Statistic2Label;
@@ -46,7 +47,7 @@ namespace RuthlessConquest {
             LabelIndex = labelIndex;
             Size = new Vector2(-1f, -1f);
             IsHitTestVisible = false;
-            StackPanelWidget rootPanel = new() { Direction = LayoutDirection.Vertical };
+            RootPanel = new StackPanelWidget { Direction = LayoutDirection.Vertical };
             if (LabelIndex == 0) {
                 HorizontalAlignment = WidgetAlignment.Center;
                 VerticalAlignment = WidgetAlignment.Near;
@@ -99,7 +100,7 @@ namespace RuthlessConquest {
                     OutlineColor = Color.Transparent
                 };
                 originalContainer.Children.Add(MenuRectangle);
-                rootPanel.Children.Add(originalContainer);
+                RootPanel.Children.Add(originalContainer);
                 OriginalContainer = originalContainer;
             }
             else {
@@ -114,15 +115,15 @@ namespace RuthlessConquest {
                 originalContainer.Children.Add(ShipRectangle);
                 FlagRectangle = new RectangleWidget { Size = new Vector2(36f, 18f), OutlineColor = Color.Transparent, Margin = new Vector2(8f, 0f) };
                 originalContainer.Children.Add(FlagRectangle);
-                rootPanel.Children.Add(originalContainer);
+                RootPanel.Children.Add(originalContainer);
                 OriginalContainer = originalContainer;
             }
             if (SettingsManager.DisplayPlayerStatistics) {
                 CreateStatisticsPanel();
-                rootPanel.Children.Add(Statistic1Label);
-                rootPanel.Children.Add(Statistic2Label);
+                RootPanel.Children.Add(Statistic1Label);
+                RootPanel.Children.Add(Statistic2Label);
             }
-            Children.Add(rootPanel);
+            Children.Add(RootPanel);
         }
 
         public void CreateStatisticsPanel() {
@@ -134,6 +135,12 @@ namespace RuthlessConquest {
             if (Player == null
                 || Player.Game == null) {
                 return;
+            }
+            if (SettingsManager.DisplayPlayerStatistics
+                && Statistic1Label == null) {
+                CreateStatisticsPanel();
+                RootPanel.Children.Add(Statistic1Label);
+                RootPanel.Children.Add(Statistic2Label);
             }
             UpdateAlignment();
             bool flag = Player.Status < FactionStatus.Undecided;

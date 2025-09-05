@@ -148,7 +148,7 @@ namespace Engine.OldSerialization {
 
         public static SerializeData CreateSerializeDataForSerializable(Type type) => (SerializeData)typeof(Archive).GetTypeInfo()
             .GetDeclaredMethod("CreateSerializeDataForSerializableHelper")
-            .MakeGenericMethod(type)
+            ?.MakeGenericMethod(type)
             .Invoke(null, []);
 
         public static SerializeData CreateSerializeDataForSerializer(TypeInfo serializerType, Type type, Type parameterType) {
@@ -179,7 +179,7 @@ namespace Engine.OldSerialization {
                 Delegate delegate2 = methodInfo2.CreateDelegate(delegateType2, target);
                 return (SerializeData)typeof(Archive).GetTypeInfo()
                     .GetDeclaredMethod("CreateSerializeDataForSerializerHelper")
-                    .MakeGenericMethod(type, parameterType)
+                    ?.MakeGenericMethod(type, parameterType)
                     .Invoke(null, [@delegate, delegate2]);
             }
             return null;
