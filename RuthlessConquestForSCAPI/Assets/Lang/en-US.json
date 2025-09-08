@@ -24,7 +24,9 @@
     "11": "Select AI Level",
     "12": "Select Ship Range",
     "13": "World Seed (leave blank for random)",
-    "14": "<random>"
+    "14": "<random>",
+    "15": "Preview",
+    "16": "(True seed: {0})"
   },
   "RCGameSetupScreen": {
     "1": "Set game options:",

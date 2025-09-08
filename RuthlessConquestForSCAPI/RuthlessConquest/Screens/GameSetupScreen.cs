@@ -62,6 +62,9 @@ namespace RuthlessConquest {
             130
         ];*/
 
+        public LabelWidget TrueWorldSeedLabel;
+        public RectangleWidget PreviewRectangle;
+        public ButtonWidget UpdatePreviewButton;
         public ButtonWidget GameTypeButton;
         public SliderWidget PlayersCountSlider;
         public SliderWidget PlanetsCountSlider;
@@ -77,11 +80,13 @@ namespace RuthlessConquest {
         public PlayerType AILevel = PlayerType.EasyAI;
         public ShipRange ShipRange = ShipRange.Short;
         public string WorldSeed = string.Empty;
+        public int TrueWorldSeed;
+        public Random Random = new();
         public const string fName = "RCGameSetupScreen";
 
         public GameSetupScreen() {
-            Widget[] obj = [new BackgroundWidget(), new BoidsWidget(), new InterlaceWidget(), null];
-            StackPanelWidget panel1 = new() {
+            Widget[] rootChildren = [new BackgroundWidget(), new BoidsWidget(), new InterlaceWidget(), null];
+            StackPanelWidget rootPanel = new() {
                 Direction = LayoutDirection.Vertical,
                 Margin = new Vector2(20f, 0f),
                 Children = {
@@ -100,11 +105,60 @@ namespace RuthlessConquest {
                     new CanvasWidget { Size = new Vector2(0f, 10f) }
                 }
             };
-            CanvasWidget obj3 = new() {
+            CanvasWidget mainCanvas = new() {
                 Size = new Vector2(float.PositiveInfinity, float.PositiveInfinity), Children = { new RectangleWidget(), new InterlaceWidget() }
             };
             ScrollPanelWidget scrollPanel = new() { Direction = LayoutDirection.Vertical, Margin = new Vector2(2f, 2f) };
-            StackPanelWidget obj5 = new() { Direction = LayoutDirection.Vertical };
+            StackPanelWidget optionsPanel = new() { Direction = LayoutDirection.Vertical };
+            TrueWorldSeedLabel = new LabelWidget { HorizontalAlignment = WidgetAlignment.Center, FontScale = 0.75F, Color = Color.LightGray };
+            UniformSpacingPanelWidget previewPanel = new() {
+                Margin = new Vector2(0f, 3f),
+                Children = {
+                    new StackPanelWidget {
+                        Direction = LayoutDirection.Vertical,
+                        HorizontalAlignment = WidgetAlignment.Far,
+                        VerticalAlignment = WidgetAlignment.Center,
+                        Children = {
+                            new LabelWidget {
+                                Text = LanguageControl.Get(PracticeSetupScreen.fName, "15"),
+                                HorizontalAlignment = WidgetAlignment.Far,
+                                Margin = new Vector2(20f, 5f)
+                            },
+                            TrueWorldSeedLabel
+                        }
+                    }
+                }
+            };
+            StackPanelWidget previewRightPanel = new() { Margin = new Vector2(20f, 0f) };
+            CanvasWidget previewRightCanvas = new() { Margin = new Vector2(20f, 0f), Size = new Vector2(float.PositiveInfinity, -1f) };
+            PreviewRectangle = new RectangleWidget {
+                Size = new Vector2(256f, 144f),
+                HorizontalAlignment = WidgetAlignment.Center,
+                FillColor = Color.White,
+                OutlineColor = Color.Transparent
+            };
+            previewRightCanvas.Children.Add(PreviewRectangle);
+            previewRightPanel.Children.Add(previewRightCanvas);
+            UpdatePreviewButton = new BevelledButtonWidget {
+                VerticalAlignment = WidgetAlignment.Center,
+                Size = new Vector2(60f, 60f),
+                Children = {
+                    new RectangleWidget {
+                        HorizontalAlignment = WidgetAlignment.Center,
+                        VerticalAlignment = WidgetAlignment.Center,
+                        Size = new Vector2(28f, 28f),
+                        Subtexture = ContentManager.Get<Subtexture>("Textures/Gui/UpdateChecking"),
+                        FillColor = Color.White,
+                        OutlineColor = Color.Transparent,
+                        TextureLinearFilter = true,
+                        TextureAnisotropicFilter = true,
+                        BlendState = BlendState.NonPremultiplied
+                    }
+                }
+            };
+            previewRightPanel.Children.Add(UpdatePreviewButton);
+            previewPanel.Children.Add(previewRightPanel);
+            optionsPanel.Children.Add(previewPanel);
             UniformSpacingPanelWidget obj6 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -123,7 +177,7 @@ namespace RuthlessConquest {
                 Size = new Vector2(float.PositiveInfinity, 60f)
             };
             obj6.Children.Add(GameTypeButton);
-            obj5.Children.Add(obj6);
+            optionsPanel.Children.Add(obj6);
             UniformSpacingPanelWidget obj8 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -142,7 +196,7 @@ namespace RuthlessConquest {
                 Size = new Vector2(float.PositiveInfinity, 60f)
             };
             obj8.Children.Add(AILevelButton);
-            obj5.Children.Add(obj8);
+            optionsPanel.Children.Add(obj8);
             UniformSpacingPanelWidget obj10 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -161,7 +215,7 @@ namespace RuthlessConquest {
                 Size = new Vector2(float.PositiveInfinity, 60f)
             };
             obj10.Children.Add(ShipRangeButton);
-            obj5.Children.Add(obj10);
+            optionsPanel.Children.Add(obj10);
             UniformSpacingPanelWidget obj12 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -180,7 +234,7 @@ namespace RuthlessConquest {
                 Size = new Vector2(float.PositiveInfinity, 60f)
             };
             obj12.Children.Add(WorldSeedButton);
-            obj5.Children.Add(obj12);
+            optionsPanel.Children.Add(obj12);
             UniformSpacingPanelWidget obj14 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -194,7 +248,7 @@ namespace RuthlessConquest {
             };
             PlayersCountSlider = new SliderWidget { MinValue = 2f, MaxValue = 6f, Granularity = 1f, Margin = new Vector2(20f, 0f) };
             obj14.Children.Add(PlayersCountSlider);
-            obj5.Children.Add(obj14);
+            optionsPanel.Children.Add(obj14);
             UniformSpacingPanelWidget obj16 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -208,7 +262,7 @@ namespace RuthlessConquest {
             };
             SpecialEventsSlider = new SliderWidget { MinValue = 10f, MaxValue = 500f, Granularity = 10f, Margin = new Vector2(20f, 0f) };
             obj16.Children.Add(SpecialEventsSlider);
-            obj5.Children.Add(obj16);
+            optionsPanel.Children.Add(obj16);
             UniformSpacingPanelWidget obj18 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -222,7 +276,7 @@ namespace RuthlessConquest {
             };
             PlanetsCountSlider = new SliderWidget { MinValue = 4f, MaxValue = 64f, Granularity = 1f, Margin = new Vector2(20f, 0f) };
             obj18.Children.Add(PlanetsCountSlider);
-            obj5.Children.Add(obj18);
+            optionsPanel.Children.Add(obj18);
             UniformSpacingPanelWidget obj20 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -236,7 +290,7 @@ namespace RuthlessConquest {
             };
             SpecialPlanetsCountSlider = new SliderWidget { MinValue = 0f, MaxValue = 20f, Granularity = 1f, Margin = new Vector2(20f, 0f) };
             obj20.Children.Add(SpecialPlanetsCountSlider);
-            obj5.Children.Add(obj20);
+            optionsPanel.Children.Add(obj20);
             UniformSpacingPanelWidget obj22 = new() {
                 Margin = new Vector2(0f, 3f),
                 Children = {
@@ -250,11 +304,11 @@ namespace RuthlessConquest {
             };
             NeutralsPopulationSlider = new SliderWidget { MinValue = 0f, MaxValue = 1500f, Granularity = 25f, Margin = new Vector2(20f, 0f) };
             obj22.Children.Add(NeutralsPopulationSlider);
-            obj5.Children.Add(obj22);
-            scrollPanel.Children.Add(obj5);
-            obj3.Children.Add(scrollPanel);
-            panel1.Children.Add(obj3);
-            panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, 20f) });
+            optionsPanel.Children.Add(obj22);
+            scrollPanel.Children.Add(optionsPanel);
+            mainCanvas.Children.Add(scrollPanel);
+            rootPanel.Children.Add(mainCanvas);
+            rootPanel.Children.Add(new CanvasWidget { Size = new Vector2(0f, 20f) });
             StackPanelWidget obj24 = new() { Direction = LayoutDirection.Horizontal, HorizontalAlignment = WidgetAlignment.Center };
             PlayButton = new BevelledButtonWidget {
                 Text = LanguageControl.Get(PracticeSetupScreen.fName, "10"), Size = new Vector2(300f, 60f), Margin = new Vector2(20f, 0f)
@@ -264,19 +318,25 @@ namespace RuthlessConquest {
                 Text = LanguageControl.Back, Size = new Vector2(200f, 60f), Margin = new Vector2(20f, 0f), Sound = "RCSounds/Click2"
             };
             obj24.Children.Add(BackButton);
-            panel1.Children.Add(obj24);
-            panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, 10f) });
-            obj[3] = panel1;
-            Children.Add(obj);
+            rootPanel.Children.Add(obj24);
+            rootPanel.Children.Add(new CanvasWidget { Size = new Vector2(0f, 10f) });
+            rootChildren[3] = rootPanel;
+            Children.Add(rootChildren);
             scrollPanel.ScrollPosition = 0f;
             PlayersCountSlider.Value = 6f;
             PlanetsCountSlider.Value = 24f;
             SpecialPlanetsCountSlider.Value = 3f;
             NeutralsPopulationSlider.Value = 100f;
             SpecialEventsSlider.Value = 100f;
+            scrollPanel.ScrollPosition = 0f;
+            TrueWorldSeed = Random.Int();
         }
 
         public override void Enter(object[] parameters) {
+            if (string.IsNullOrEmpty(WorldSeed)) {
+                TrueWorldSeed = Random.Int();
+                UpdatePreview();
+            }
             if (ScreensManager.m_animationData.OldScreen is not GameListScreen) {
                 ServersManager.StartServerDiscovery();
             }
@@ -289,6 +349,12 @@ namespace RuthlessConquest {
         }
 
         public override void Update() {
+            if (UpdatePreviewButton.IsClicked) {
+                if (string.IsNullOrEmpty(WorldSeed)) {
+                    TrueWorldSeed = Random.Int();
+                }
+                UpdatePreview();
+            }
             if (GameTypeButton.IsClicked) {
                 DialogsManager.ShowDialog(
                     this,
@@ -351,6 +417,8 @@ namespace RuthlessConquest {
                         delegate(string s) {
                             if (s != null) {
                                 WorldSeed = s;
+                                TrueWorldSeed = GameCreationParameters.CalculateSeed(WorldSeed);
+                                UpdatePreview();
                             }
                         }
                     )
@@ -360,7 +428,7 @@ namespace RuthlessConquest {
                 NamesManager.EnsureValidPlayerNameExists(
                     delegate {
                         GameCreationParameters creationParameters = new(
-                            GameCreationParameters.CalculateSeed(WorldSeed),
+                            TrueWorldSeed,
                             (int)PlanetsCountSlider.Value,
                             (int)SpecialPlanetsCountSlider.Value,
                             (int)NeutralsPopulationSlider.Value * 140 / 100,
@@ -407,6 +475,20 @@ namespace RuthlessConquest {
             SpecialPlanetsCountSlider.Text = SpecialPlanetsCountSlider.Value.ToString(CultureInfo.InvariantCulture);
             NeutralsPopulationSlider.Text = $"{(int)NeutralsPopulationSlider.Value}%";
             SpecialEventsSlider.Text = $"{(int)SpecialEventsSlider.Value}%";
+        }
+
+        public void UpdatePreview() {
+            TrueWorldSeedLabel.Text = string.Format(LanguageControl.Get(PracticeSetupScreen.fName, "16"), TrueWorldSeed.ToString());
+            PreviewRectangle.Subtexture?.Texture?.Dispose();
+            List<StructPlanet> planets = PlanetsModule.GeneratePlanetsList(
+                TrueWorldSeed,
+                (int)PlanetsCountSlider.Value,
+                (int)SpecialPlanetsCountSlider.Value,
+                (int)NeutralsPopulationSlider.Value,
+                (int)ShipRange,
+                GameCreationParameters.GenerateRandomFactions(TrueWorldSeed, SettingsManager.Faction, (int)PlayersCountSlider.Value)
+            );
+            PreviewRectangle.Subtexture = GameImage.Draw(new Point2(384, 216), planets, true);
         }
 
         public static string GetGameTypeName(GameType gameType) => LanguageControl.Get(fName, gameType == GameType.Local ? "4" : "5");

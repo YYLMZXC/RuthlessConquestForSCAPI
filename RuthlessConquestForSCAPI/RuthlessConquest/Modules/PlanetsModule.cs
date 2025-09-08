@@ -133,7 +133,7 @@ namespace RuthlessConquest {
         }
 
         public void CreatePlanets() {
-            List<LitePlanet> litePlanets = GeneratePlanetsList(
+            List<StructPlanet> litePlanets = GeneratePlanetsList(
                 Game.CreationParameters.Seed,
                 Game.CreationParameters.PlanetsCount,
                 Game.CreationParameters.SpecialPlanetsCount,
@@ -141,7 +141,7 @@ namespace RuthlessConquest {
                 Game.CreationParameters.ShipRange,
                 Game.CreationParameters.Factions
             );
-            foreach (LitePlanet litePlanet in litePlanets) {
+            foreach (StructPlanet litePlanet in litePlanets) {
                 Planet planet = new(litePlanet.Position, litePlanet.Faction, litePlanet.SizeClass, litePlanet.ShipsCount, litePlanet.IsSpecial);
                 Game.AddEntity(planet);
                 if (litePlanet.SatellitesCount > 0) {
@@ -153,27 +153,9 @@ namespace RuthlessConquest {
             }
         }
 
-        public struct LitePlanet {
-            public Point2 Position;
-            public Faction Faction;
-            public int SizeClass;
-            public int ShipsCount;
-            public bool IsSpecial;
-            public int SatellitesCount;
-
-            public LitePlanet(Point2 position, Faction faction, int sizeClass, int shipsCount, bool isSpecial, int satellitesCount) {
-                Position = position;
-                Faction = faction;
-                SizeClass = sizeClass;
-                ShipsCount = shipsCount;
-                IsSpecial = isSpecial;
-                SatellitesCount = satellitesCount;
-            }
-        }
-
         public static Point2[] Shifts { get; } = GetShifts();
 
-        public static List<LitePlanet> GeneratePlanetsList(int seed,
+        public static List<StructPlanet> GeneratePlanetsList(int seed,
             int planetsCount,
             int specialPlanetsCount,
             int neutralsPopulationFactor,
@@ -308,7 +290,7 @@ namespace RuthlessConquest {
                 }
             }
             int num18 = 0;
-            List<LitePlanet> result = new(positions.Count);
+            List<StructPlanet> result = new(positions.Count);
             foreach (Point2 position in positions) {
                 Faction faction = playerPositions.Contains(position) ? factions[num18++] : Faction.Neutral;
                 bool isSpecial = specialPositions.Contains(position);
@@ -341,7 +323,7 @@ namespace RuthlessConquest {
                     }
                 }*/
                 int satellitesCount = isSpecial ? random.Int() % 5 == 0 ? 2 : 1 : 0;
-                result.Add(new LitePlanet(position, faction, sizeClass, shipsCount, isSpecial, satellitesCount));
+                result.Add(new StructPlanet(position, faction, sizeClass, shipsCount, isSpecial, satellitesCount));
             }
             return result;
         }

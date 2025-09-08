@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Engine;
 using Engine.Graphics;
 using Engine.OldSerialization;
@@ -66,6 +67,32 @@ namespace RuthlessConquest {
             RenderTarget2D renderTarget2D = new(size.X, size.Y, 1, ColorFormat.Rgba8888, DepthFormat.None);
             Draw(renderTarget2D, hidePlanetOwnership);
             return renderTarget2D;
+        }
+
+        public static Texture2D Draw(Point2 size, List<StructPlanet> planets, bool hidePlanetOwnership) {
+            RenderTarget2D renderTarget = new(size.X, size.Y, 1, ColorFormat.Rgba8888, DepthFormat.None);
+            RenderTarget2D originalRenderTarget = Display.RenderTarget;
+            try {
+                Display.RenderTarget = renderTarget;
+                Display.Clear(Color.Transparent);
+                PrimitivesRenderer2D primitivesRenderer2D = new();
+                TexturedBatch2D texturedBatch2D = primitivesRenderer2D.TexturedBatch(Textures.Planet);
+                foreach (StructPlanet planet in planets) {
+                    float v = 1.7f * Planet.GetRadius(planet.SizeClass);
+                    Color color = Planet.GetColor(planet.Faction);
+                    if (hidePlanetOwnership && planet.Faction != Faction.Neutral) {
+                        color = Color.White;
+                    }
+                    Point2 p = planet.Position;
+                    texturedBatch2D.QueueQuad(new Vector2(p) - new Vector2(v), new Vector2(p) + new Vector2(v), 0f, Vector2.Zero, Vector2.One, color);
+                }
+                Vector2 vector = new Vector2(renderTarget.Width, renderTarget.Height) / new Vector2(Game.WorldSize);
+                primitivesRenderer2D.Flush(Matrix.CreateScale(vector.X, vector.Y, 1f) * PrimitivesRenderer2D.ViewportMatrix());
+            }
+            finally {
+                Display.RenderTarget = originalRenderTarget;
+            }
+            return renderTarget;
         }
     }
 }
