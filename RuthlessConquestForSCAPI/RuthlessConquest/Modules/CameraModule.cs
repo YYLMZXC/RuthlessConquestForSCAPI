@@ -32,7 +32,7 @@ namespace RuthlessConquest {
                     StartTime = Time.FrameStartTime;
                 }
                 double num = Time.FrameStartTime - StartTime;
-                float x = (float)MathUtils.Saturate(0.30000001192092896 * (num - 1.0));
+                float x = (float)MathUtils.Saturate(0.3 * (num - 1.0));
                 x = MathUtils.Sigmoid(x, 7f);
                 ViewCenter = Vector2.Lerp(new Vector2(StartingPlanet.Position), new Vector2(Game.WorldSize) / 2f, x);
                 ViewScale = MathUtils.Pow(3f, 1f - x);
