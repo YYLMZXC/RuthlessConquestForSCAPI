@@ -18,10 +18,13 @@ namespace RuthlessConquest {
             }
         }
 
+        public static PrimitivesRenderer2D PrimitivesRenderer2D = new();
+        public static TexturedBatch2D CommonPlanetTexturedBatch2D = PrimitivesRenderer2D.TexturedBatch(Textures.Planet);
+        public static TexturedBatch2D SpecialPlanetTexturedBatch2D = PrimitivesRenderer2D.TexturedBatch(Textures.Planet2);
+        public static FlatBatch2D FlatBatch2D = PrimitivesRenderer2D.FlatBatch();
+
         public static int Scale = (int)MathUtils.Ceiling(MathUtils.Max(Game.WorldSize.X, Game.WorldSize.Y) / 127f);
-
         public int StepIndex;
-
         public DynamicArray<PlanetImage> PlanetImages = new();
 
         public static GameImage FromGame(Game game) {
@@ -44,8 +47,6 @@ namespace RuthlessConquest {
             try {
                 Display.RenderTarget = renderTarget;
                 Display.Clear(Color.Transparent);
-                PrimitivesRenderer2D primitivesRenderer2D = new();
-                TexturedBatch2D texturedBatch2D = primitivesRenderer2D.TexturedBatch(Textures.Planet);
                 foreach (PlanetImage planetImage in PlanetImages) {
                     float v = 1.7f * Planet.GetRadius(planetImage.SizeClass);
                     Color color = Planet.GetColor(planetImage.Faction);
@@ -53,10 +54,17 @@ namespace RuthlessConquest {
                         color = Color.White;
                     }
                     Point2 p = planetImage.Position * Scale;
-                    texturedBatch2D.QueueQuad(new Vector2(p) - new Vector2(v), new Vector2(p) + new Vector2(v), 0f, Vector2.Zero, Vector2.One, color);
+                    CommonPlanetTexturedBatch2D.QueueQuad(
+                        new Vector2(p) - new Vector2(v),
+                        new Vector2(p) + new Vector2(v),
+                        0f,
+                        Vector2.Zero,
+                        Vector2.One,
+                        color
+                    );
                 }
                 Vector2 vector = new Vector2(renderTarget.Width, renderTarget.Height) / new Vector2(Game.WorldSize);
-                primitivesRenderer2D.Flush(Matrix.CreateScale(vector.X, vector.Y, 1f) * PrimitivesRenderer2D.ViewportMatrix());
+                PrimitivesRenderer2D.Flush(Matrix.CreateScale(vector.X, vector.Y, 1f) * PrimitivesRenderer2D.ViewportMatrix());
             }
             finally {
                 Display.RenderTarget = renderTarget2;
@@ -75,19 +83,46 @@ namespace RuthlessConquest {
             try {
                 Display.RenderTarget = renderTarget;
                 Display.Clear(Color.Transparent);
-                PrimitivesRenderer2D primitivesRenderer2D = new();
-                TexturedBatch2D texturedBatch2D = primitivesRenderer2D.TexturedBatch(Textures.Planet);
                 foreach (StructPlanet planet in planets) {
-                    float v = 1.7f * Planet.GetRadius(planet.SizeClass);
-                    Color color = Planet.GetColor(planet.Faction);
+                    float radius = 1.7f * Planet.GetRadius(planet.SizeClass);
+                    Vector2 v = new(radius);
+                    Color color = planet.IsSpecial ? Color.Gray : Planet.GetColor(planet.Faction);
                     if (hidePlanetOwnership && planet.Faction != Faction.Neutral) {
                         color = Color.White;
                     }
-                    Point2 p = planet.Position;
-                    texturedBatch2D.QueueQuad(new Vector2(p) - new Vector2(v), new Vector2(p) + new Vector2(v), 0f, Vector2.Zero, Vector2.One, color);
+                    Vector2 position = new(planet.Position);
+                    if (planet.IsSpecial) {
+                        SpecialPlanetTexturedBatch2D.QueueQuad(position - v, position + v, 0f, Vector2.Zero, Vector2.One, color);
+                    }
+                    else {
+                        CommonPlanetTexturedBatch2D.QueueQuad(position - v, position + v, 0f, Vector2.Zero, Vector2.One, color);
+                    }
+                    if (planet.SatellitesCount > 0) {
+                        float temp = radius * 0.8f;
+                        FlatBatch2D.QueueDisc(
+                            new Vector2(position.X + temp, position.Y + temp),
+                            new Vector2(95f),
+                            Vector2.Zero,
+                            0f,
+                            color,
+                            color,
+                            5
+                        );
+                        if (planet.SatellitesCount > 1) {
+                            FlatBatch2D.QueueDisc(
+                                new Vector2(position.X - temp, position.Y - temp),
+                                new Vector2(95f),
+                                Vector2.Zero,
+                                0f,
+                                color,
+                                color,
+                                5
+                            );
+                        }
+                    }
                 }
                 Vector2 vector = new Vector2(renderTarget.Width, renderTarget.Height) / new Vector2(Game.WorldSize);
-                primitivesRenderer2D.Flush(Matrix.CreateScale(vector.X, vector.Y, 1f) * PrimitivesRenderer2D.ViewportMatrix());
+                PrimitivesRenderer2D.Flush(Matrix.CreateScale(vector.X, vector.Y, 1f) * PrimitivesRenderer2D.ViewportMatrix());
             }
             finally {
                 Display.RenderTarget = originalRenderTarget;
