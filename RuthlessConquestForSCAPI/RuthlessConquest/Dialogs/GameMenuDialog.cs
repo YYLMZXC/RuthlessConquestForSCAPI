@@ -10,6 +10,7 @@ namespace RuthlessConquest {
         public RectangleWidget Planet2Widget;
         public RectangleWidget ShipsWidget;
         public LabelWidget TipWidget;
+        public ListPanelWidget SpectatorsWidget;
         public ButtonWidget ResumeWidget;
         public ButtonWidget DisconnectWidget;
         public ButtonWidget StartWidget;
@@ -29,17 +30,22 @@ namespace RuthlessConquest {
             ClampToBounds = true;
             HorizontalAlignment = WidgetAlignment.Center;
             VerticalAlignment = WidgetAlignment.Center;
-            Widget[] obj = [
+            Widget[] rootChildren = [
                 new RectangleWidget { FillColor = Colors.Back, OutlineColor = Colors.ForeDim, OutlineThickness = 2f }, new InterlaceWidget(), null
             ];
-            StackPanelWidget panel1 = new() {
+            StackPanelWidget rootPanel = new() {
+                Direction = LayoutDirection.Vertical, HorizontalAlignment = WidgetAlignment.Center, Margin = new Vector2(0f, 10f)
+            };
+            StackPanelWidget mainPanel = new() { HorizontalAlignment = WidgetAlignment.Center };
+            CanvasWidget leftPanelContainer = new() { Size = new Vector2(-1f, float.PositiveInfinity) };
+            StackPanelWidget leftPanel = new() {
                 Direction = LayoutDirection.Vertical,
-                Margin = new Vector2(10f, 10f),
+                Margin = new Vector2(10f, 0f),
                 Children = {
                     new LabelWidget {
                         Text = LanguageControl.Get(fName, "1"), Margin = new Vector2(0f, 5f), HorizontalAlignment = WidgetAlignment.Center
                     },
-                    new CanvasWidget { Size = new Vector2(0f, float.PositiveInfinity) },
+                    new CanvasWidget { Size = new Vector2(float.PositiveInfinity, float.PositiveInfinity) },
                     new LabelWidget {
                         HorizontalAlignment = WidgetAlignment.Center,
                         FontScale = 0.75f,
@@ -51,8 +57,8 @@ namespace RuthlessConquest {
                     }
                 }
             };
-            StackPanelWidget panel2 = new() { Margin = new Vector2(0f, 8f), HorizontalAlignment = WidgetAlignment.Center };
-            CanvasWidget obj4 = new() { Size = new Vector2(120f, 100f) };
+            StackPanelWidget diagramPanel = new() { Margin = new Vector2(0f, 8f), HorizontalAlignment = WidgetAlignment.Center };
+            CanvasWidget planet1Canvas = new() { Size = new Vector2(120f, 100f) };
             Planet1Widget = new RectangleWidget {
                 HorizontalAlignment = WidgetAlignment.Center,
                 VerticalAlignment = WidgetAlignment.Near,
@@ -63,8 +69,8 @@ namespace RuthlessConquest {
                 OutlineColor = Color.Transparent,
                 Subtexture = new Subtexture(Textures.Planet, Vector2.Zero, Vector2.One)
             };
-            obj4.Children.Add(Planet1Widget);
-            obj4.Children.Add(
+            planet1Canvas.Children.Add(Planet1Widget);
+            planet1Canvas.Children.Add(
                 new LabelWidget {
                     HorizontalAlignment = WidgetAlignment.Center,
                     VerticalAlignment = WidgetAlignment.Far,
@@ -75,8 +81,8 @@ namespace RuthlessConquest {
                     Text = LanguageControl.Get(fName, "3")
                 }
             );
-            panel2.Children.Add(obj4);
-            CanvasWidget obj6 = new() { Size = new Vector2(120f, 100f) };
+            diagramPanel.Children.Add(planet1Canvas);
+            CanvasWidget shipsCanvas = new() { Size = new Vector2(120f, 100f) };
             ShipsWidget = new RectangleWidget {
                 HorizontalAlignment = WidgetAlignment.Center,
                 VerticalAlignment = WidgetAlignment.Near,
@@ -85,9 +91,9 @@ namespace RuthlessConquest {
                 OutlineColor = Color.Transparent,
                 Subtexture = new Subtexture(Textures.Gui.Ships, Vector2.Zero, Vector2.One)
             };
-            obj6.Children.Add(ShipsWidget);
-            panel2.Children.Add(obj6);
-            CanvasWidget obj8 = new() { Size = new Vector2(120f, 100f) };
+            shipsCanvas.Children.Add(ShipsWidget);
+            diagramPanel.Children.Add(shipsCanvas);
+            CanvasWidget planet2Canvas = new() { Size = new Vector2(120f, 100f) };
             Planet2Widget = new RectangleWidget {
                 HorizontalAlignment = WidgetAlignment.Center,
                 VerticalAlignment = WidgetAlignment.Near,
@@ -98,8 +104,8 @@ namespace RuthlessConquest {
                 OutlineColor = Color.Transparent,
                 Subtexture = new Subtexture(Textures.Planet2, Vector2.Zero, Vector2.One)
             };
-            obj8.Children.Add(Planet2Widget);
-            obj8.Children.Add(
+            planet2Canvas.Children.Add(Planet2Widget);
+            planet2Canvas.Children.Add(
                 new LabelWidget {
                     HorizontalAlignment = WidgetAlignment.Center,
                     VerticalAlignment = WidgetAlignment.Far,
@@ -110,9 +116,9 @@ namespace RuthlessConquest {
                     Text = LanguageControl.Get(fName, "4")
                 }
             );
-            panel2.Children.Add(obj8);
-            panel1.Children.Add(panel2);
-            panel1.Children.Add(
+            diagramPanel.Children.Add(planet2Canvas);
+            leftPanel.Children.Add(diagramPanel);
+            leftPanel.Children.Add(
                 new LabelWidget {
                     HorizontalAlignment = WidgetAlignment.Center,
                     FontScale = 0.75f,
@@ -131,9 +137,84 @@ namespace RuthlessConquest {
                 WordWrap = true,
                 Margin = new Vector2(0f, 12f)
             };
-            panel1.Children.Add(TipWidget);
-            panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, float.PositiveInfinity) });
-            panel1.Children.Add(new CanvasWidget { Size = new Vector2(0f, 10f) });
+            leftPanel.Children.Add(TipWidget);
+            leftPanel.Children.Add(new CanvasWidget { Size = new Vector2(0f, float.PositiveInfinity) });
+            leftPanelContainer.Children.Add(leftPanel);
+            mainPanel.Children.Add(leftPanelContainer);
+            if (!initialInstructions) {
+                PlayersModule playersModule = GameScreen.Client.Game.PlayersModule;
+                ReadOnlyList<Player> spectators = playersModule.Spectators;
+                if (spectators.Count > 0) {
+                    Size = new Vector2(880f, 420f);
+                    leftPanelContainer.Size = new Vector2(520f, float.PositiveInfinity);
+                    CanvasWidget rightPanelContainer = new() { Size = new Vector2(340f, float.PositiveInfinity) };
+                    StackPanelWidget rightPanel = new() {
+                        Direction = LayoutDirection.Vertical,
+                        Margin = new Vector2(10f, 0f),
+                        Children = {
+                            new LabelWidget {
+                                HorizontalAlignment = WidgetAlignment.Center, Margin = new Vector2(0f, 5f), Text = LanguageControl.Get(fName, "14")
+                            }
+                        }
+                    };
+                    CanvasWidget spectatorsWidgetContainer = new() {
+                        Size = new Vector2(320f, float.PositiveInfinity), Margin = new Vector2(0f, 10f)
+                    };
+                    SpectatorsWidget = new ListPanelWidget { Direction = LayoutDirection.Vertical, ItemSize = 40f };
+                    SpectatorsWidget.ItemWidgetFactory = item => {
+                        if (item is not Player player) {
+                            return null;
+                        }
+                        StackPanelWidget rootPanel1 = new() { VerticalAlignment = WidgetAlignment.Center };
+                        RectangleWidget platformRectangle = new() {
+                            Size = new Vector2(20f, 20f),
+                            OutlineColor = Color.Transparent,
+                            FillColor = Color.White,
+                            Margin = new Vector2(5f, 0f),
+                            VerticalAlignment = WidgetAlignment.Center,
+                            Subtexture = Player.GetPlatformTexture(player.Platform)
+                        };
+                        rootPanel1.Children.Add(platformRectangle);
+                        LabelWidget nameLabel = new() {
+                            FontScale = 0.75f,
+                            Margin = new Vector2(3f, 0f),
+                            VerticalAlignment = WidgetAlignment.Center,
+                            Color = Colors.ForeDim,
+                            Text = PlayerLabelWidget.IsPlayerColocated(player) ? player.Name + "*" : player.Name,
+                            Ellipsis = true
+                        };
+                        rootPanel1.Children.Add(nameLabel);
+                        if (SettingsManager.ShowFlags) {
+                            if (playersModule.PlayerLocations.TryGetValue(player.Guid, out string location)
+                                && location != null) {
+                                Texture2D flagTexture = IpLocationManager.GetFlagTexture(location);
+                                if (flagTexture != null) {
+                                    RectangleWidget flagRectangle = new() {
+                                        Size = new Vector2(36f, 18f),
+                                        OutlineColor = Color.Transparent,
+                                        FillColor = Color.White,
+                                        Margin = new Vector2(8f, 0f),
+                                        VerticalAlignment = WidgetAlignment.Center,
+                                        Subtexture = flagTexture
+                                    };
+                                    rootPanel1.Children.Add(flagRectangle);
+                                }
+                            }
+                        }
+                        return rootPanel1;
+                    };
+                    foreach (Player spectator in spectators) {
+                        SpectatorsWidget.AddItem(spectator);
+                    }
+                    SpectatorsWidget.ScrollPosition = 0f;
+                    spectatorsWidgetContainer.Children.Add(SpectatorsWidget);
+                    rightPanel.Children.Add(spectatorsWidgetContainer);
+                    rightPanelContainer.Children.Add(rightPanel);
+                    mainPanel.Children.Add(rightPanelContainer);
+                }
+            }
+            rootPanel.Children.Add(mainPanel);
+            rootPanel.Children.Add(new CanvasWidget { Size = new Vector2(0f, 10f) });
             ButtonsContainer1 = new StackPanelWidget {
                 Direction = LayoutDirection.Horizontal, Children = { new CanvasWidget { Size = new Vector2(float.PositiveInfinity, 0f) } }
             };
@@ -145,7 +226,7 @@ namespace RuthlessConquest {
             NoMoreWidget = new CheckboxWidget { Text = LanguageControl.Get(fName, "7"), VerticalAlignment = WidgetAlignment.Center };
             ButtonsContainer1.Children.Add(NoMoreWidget);
             ButtonsContainer1.Children.Add(new CanvasWidget { Size = new Vector2(float.PositiveInfinity, 0f) });
-            panel1.Children.Add(ButtonsContainer1);
+            rootPanel.Children.Add(ButtonsContainer1);
             ButtonsContainer2 = new StackPanelWidget {
                 Direction = LayoutDirection.Horizontal, Children = { new CanvasWidget { Size = new Vector2(float.PositiveInfinity, 0f) } }
             };
@@ -159,9 +240,9 @@ namespace RuthlessConquest {
             };
             ButtonsContainer2.Children.Add(DisconnectWidget);
             ButtonsContainer2.Children.Add(new CanvasWidget { Size = new Vector2(float.PositiveInfinity, 0f) });
-            panel1.Children.Add(ButtonsContainer2);
-            obj[2] = panel1;
-            Children.Add(obj);
+            rootPanel.Children.Add(ButtonsContainer2);
+            rootChildren[2] = rootPanel;
+            Children.Add(rootChildren);
             SettingsManager.InstructionsShown = true;
             ButtonsContainer1.IsVisible = initialInstructions;
             ButtonsContainer2.IsVisible = !initialInstructions;

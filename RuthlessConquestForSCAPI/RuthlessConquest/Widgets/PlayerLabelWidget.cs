@@ -106,14 +106,29 @@ namespace RuthlessConquest {
             else {
                 StackPanelWidget originalContainer = new() { IsHitTestVisible = false, Margin = new Vector2(6f, 2f) };
                 PlatformRectangle = new RectangleWidget {
-                    Size = new Vector2(20f, 20f), OutlineColor = Color.Transparent, Margin = new Vector2(5f, 0f)
+                    Size = new Vector2(20f, 20f),
+                    OutlineColor = Color.Transparent,
+                    Margin = new Vector2(5f, 0f),
+                    VerticalAlignment = WidgetAlignment.Center
                 };
                 originalContainer.Children.Add(PlatformRectangle);
-                Label = new LabelWidget { FontScale = 0.75f, DropShadow = false, Margin = new Vector2(3f, 0f) };
+                Label = new LabelWidget {
+                    FontScale = 0.75f, DropShadow = false, Margin = new Vector2(3f, 0f), VerticalAlignment = WidgetAlignment.Center
+                };
                 originalContainer.Children.Add(Label);
-                ShipRectangle = new RectangleWidget { Size = new Vector2(20f, 20f), OutlineColor = Color.Transparent, Margin = new Vector2(6f, 0f) };
+                ShipRectangle = new RectangleWidget {
+                    Size = new Vector2(20f, 20f),
+                    OutlineColor = Color.Transparent,
+                    Margin = new Vector2(6f, 0f),
+                    VerticalAlignment = WidgetAlignment.Center
+                };
                 originalContainer.Children.Add(ShipRectangle);
-                FlagRectangle = new RectangleWidget { Size = new Vector2(36f, 18f), OutlineColor = Color.Transparent, Margin = new Vector2(8f, 0f) };
+                FlagRectangle = new RectangleWidget {
+                    Size = new Vector2(36f, 18f),
+                    OutlineColor = Color.Transparent,
+                    Margin = new Vector2(8f, 0f),
+                    VerticalAlignment = WidgetAlignment.Center
+                };
                 originalContainer.Children.Add(FlagRectangle);
                 RootPanel.Children.Add(originalContainer);
                 OriginalContainer = originalContainer;
@@ -153,7 +168,7 @@ namespace RuthlessConquest {
             bool lost = Player.Status < FactionStatus.Undecided;
             PanelRectangle?.FillColor = Player.GetColor(Player.Faction);
             if (FlagRectangle != null) {
-                Player.Game.PlayersModule.PlayerAddresses.TryGetValue(Player.Guid, out string addressString);
+                //Player.Game.PlayersModule.PlayerAddresses.TryGetValue(Player.Guid, out string addressString);
                 //Player.Game.PlayersModule.PlayerAddresses.Values.Count(s => s == addressString);
                 Player.Game.PlayersModule.PlayerLocations.TryGetValue(Player.Guid, out string value);
                 Texture2D texture2D = value != null ? IpLocationManager.GetFlagTexture(value) : null;

@@ -88,9 +88,11 @@ namespace RuthlessConquest {
                 string text4 = string.Format(
                     LanguageControl.Get(fName, "9"),
                     gameDescription.CreationParameters.PlanetsCount,
+                    gameDescription.CreationParameters.SpecialPlanetsCount,
                     Ship.GetShipRangeName((ShipRange)gameDescription.CreationParameters.ShipRange).ToLower(),
                     Player.GetPlayerTypeName(gameDescription.CreationParameters.AILevel).ToLower(),
-                    gameDescription.CreationParameters.NeutralsPopulationFactor
+                    gameDescription.CreationParameters.NeutralsPopulationFactor,
+                    7500 / gameDescription.CreationParameters.SpecialEventsPeriod
                 );
                 string text5 = string.Format(
                     LanguageControl.Get(fName, "10"),

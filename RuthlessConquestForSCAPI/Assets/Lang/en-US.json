@@ -46,7 +46,7 @@
     "6": " by {0}",
     "7": "@ {0}",
     "8": "INTERNET GAME",
-    "9": "{0} planets | range {1} | AI {2} | population {3}%",
+    "9": "{0} planets, {1} special | range {2} | AI {3} | population {4}% | events freq {5}%",
     "10": "{0}/{1} players | {2} spectators | ping {3}",
     "11": "unknown",
     "12": "{0}ms",
@@ -127,7 +127,8 @@
     "10": "It's very naughty to read too many tips in one go :-(",
     "11": "You are the host, do you want to shutdown the game and disconnect all the players?",
     "12": "Do you want to disconnect from the game? Other players will continue and AI will take over your empire.",
-    "13": "Do you want to disconnect from the game?"
+    "13": "Do you want to disconnect from the game?",
+    "14": "Spectators"
   },
   "RCTips": [
     "TIP: players with a * share IP address (cheating possible)",
