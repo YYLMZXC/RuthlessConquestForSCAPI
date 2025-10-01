@@ -494,7 +494,6 @@ namespace RuthlessConquest {
             if (SettingsManager.DisplayMoreNotices
                 && SentShipsNotices.Count > 0) {
                 SentShipsNotices.RemoveWhere(notice => StepModule.StepIndex - notice.StepIndex > 150);
-                Console.WriteLine(SentShipsNotices.Count);
                 foreach (SentShipNotice notice in SentShipsNotices) {
                     fontBatch2D.QueueText(
                         notice.Count.ToString(),
