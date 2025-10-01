@@ -575,9 +575,19 @@ namespace RuthlessConquest {
 
         public static Texture2D Ship7 => ContentManager.Get<Texture2D>("RCTextures/Ship7");
 
-        public static Texture2D Planet => ContentManager.Get<Texture2D>("RCTextures/Planet");
+        public static Texture2D Planet {
+            get {
+                field ??= ContentManager.Get<Texture2D>("RCTextures/Planet");
+                return field;
+            }
+        }
 
-        public static Texture2D Planet2 => ContentManager.Get<Texture2D>("RCTextures/Planet2");
+        public static Texture2D Planet2 {
+            get {
+                field ??= ContentManager.Get<Texture2D>("RCTextures/Planet2");
+                return field;
+            }
+        }
 
         public static Texture2D Explosion => ContentManager.Get<Texture2D>("RCTextures/Explosion");
 

@@ -19,8 +19,27 @@ namespace RuthlessConquest {
         }
 
         public static PrimitivesRenderer2D PrimitivesRenderer2D = new();
-        public static TexturedBatch2D CommonPlanetTexturedBatch2D = PrimitivesRenderer2D.TexturedBatch(Textures.Planet);
-        public static TexturedBatch2D SpecialPlanetTexturedBatch2D = PrimitivesRenderer2D.TexturedBatch(Textures.Planet2);
+
+        public static TexturedBatch2D CommonPlanetTexturedBatch2D {
+            get {
+                if (Textures.Planet == null) {
+                    return null;
+                }
+                field ??= PrimitivesRenderer2D.TexturedBatch(Textures.Planet);
+                return field;
+            }
+        }
+
+        public static TexturedBatch2D SpecialPlanetTexturedBatch2D {
+            get {
+                if (Textures.Planet2 == null) {
+                    return null;
+                }
+                field ??= PrimitivesRenderer2D.TexturedBatch(Textures.Planet2);
+                return field;
+            }
+        }
+
         public static FlatBatch2D FlatBatch2D = PrimitivesRenderer2D.FlatBatch();
 
         public static int Scale = (int)MathUtils.Ceiling(MathUtils.Max(Game.WorldSize.X, Game.WorldSize.Y) / 127f);

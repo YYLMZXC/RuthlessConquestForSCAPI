@@ -147,8 +147,7 @@ namespace RuthlessConquest {
         }
 
         public override void Update() {
-            if (Player == null
-                || Player.Game == null) {
+            if (Player?.Game == null) {
                 return;
             }
             if (SettingsManager.DisplayPlayerStatistics) {
