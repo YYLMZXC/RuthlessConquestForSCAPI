@@ -183,11 +183,12 @@ namespace RuthlessConquest {
                     if (IsPaused) {
                         continue;
                     }
+                    ServerGame[] array;
                     lock (Peer.Lock) {
-                        ServerGame[] array = Games.ToArray();
-                        for (int i = 0; i < array.Length; i++) {
-                            array[i].Run();
-                        }
+                        array = Games.ToArray();
+                    }
+                    for (int i = 0; i < array.Length; i++) {
+                        array[i].Run();
                     }
                 }
                 double realTime3 = Time.RealTime;

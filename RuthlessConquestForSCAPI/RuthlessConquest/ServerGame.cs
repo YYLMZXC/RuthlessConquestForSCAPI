@@ -219,7 +219,9 @@ namespace RuthlessConquest {
             foreach (ServerHumanPlayer serverHumanPlayer in array) {
                 Server.Peer.DisconnectPeer(serverHumanPlayer.PeerData);
             }
-            Server.Games.Remove(this);
+            lock (Server.Peer.Lock) {
+                Server.Games.Remove(this);
+            }
             Log.Information(string.Format(LanguageControl.Get(fName, "10"), GameId, Server.GetStatsString()));
         }
 
