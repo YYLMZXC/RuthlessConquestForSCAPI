@@ -13,10 +13,10 @@ namespace RuthlessConquest {
         public static Dictionary<SoundBuffer, LastPlayedData> LastPlayedTime = new();
 
         public static void PlaySound(SoundBuffer soundBuffer, bool avoidRepetition, float volume = 1f, float pitch = 1f, float pan = 0f) {
-            if (!(SettingsManager.SfxVolume > 0f)) {
+            float num = volume * global::Game.SettingsManager.SoundsVolume;
+            if (num <= 0f) {
                 return;
             }
-            float num = volume * global::Game.SettingsManager.SoundsVolume;
             if (avoidRepetition) {
                 LastPlayedTime.TryGetValue(soundBuffer, out LastPlayedData value);
                 if (Time.FrameStartTime > value.Time + 0.03

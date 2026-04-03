@@ -100,7 +100,7 @@ namespace RuthlessConquest {
                 "ruthlessconquest1.kaalus.com",
                 "ruthlessconquest2.kaalus.com",
                 "ruthlessconquest3.kaalus.com",
-                "rcserver.schub.top"
+                "rcserver.scbbs.top"
             ];
             DisplayOptimalResultOfShipSent = false;
             DisplayProductionRateOfPlanets = false;
