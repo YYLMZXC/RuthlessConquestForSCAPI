@@ -4,7 +4,7 @@
         <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
         <OutputType>Library</OutputType>
         <RootNamespace>Game</RootNamespace>
-        <TargetFramework>net9.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <AssemblyName>RuthlessConquestForSCAPI</AssemblyName>
         <Deterministic>true</Deterministic>
         <LangVersion>preview</LangVersion>
@@ -24,9 +24,7 @@
         <OutputPath>bin\Release\</OutputPath>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="SurvivalcraftAPI.Engine" Version="1.8.1.3" />
-        <PackageReference Include="SurvivalcraftAPI.EntitySystem" Version="1.8.1.3" />
-        <PackageReference Include="SurvivalcraftAPI.Survivalcraft" Version="1.8.1.3" />
+        <PackageReference Include="SurvivalcraftAPI.Survivalcraft" Version="1.9.0.2" />
     </ItemGroup>
     <ItemGroup>
         <Compile Include="RCEntryButton.cs" />
@@ -40,15 +38,11 @@
         <None Update="Assets\**">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
-        <None Remove="Assets\RCDialogs\**" />
         <None Update="modinfo.json">
-          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
         <None Update="icon.png">
-          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
-    </ItemGroup>
-    <ItemGroup>
-      <EmbeddedResource Remove="Assets\RCDialogs\**" />
     </ItemGroup>
 </Project>

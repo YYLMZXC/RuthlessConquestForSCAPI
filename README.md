@@ -12,7 +12,7 @@ After the mod is downloaded and installed, open Survivalcraft API, click the ico
 
 ## Features 特性
 
-* The adjustment range of planets count, special planets count, special events frequency and planet population are expanded. And you can preview the map.
+* The adjustment ranges of planets count, special planets count, special events frequency and planet population are expanded. And you can preview the map.
 * You can add more lobby servers. The original version has only one running server which is in Germany, this modded version add one server in China.
 * Long press on the target planet will display the optimal result of ship sent.
 * Display the production rate of plants (owns by you). And display the countdown of starting production of the planet owns by any player.

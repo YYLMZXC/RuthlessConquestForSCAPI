@@ -151,7 +151,7 @@ namespace RuthlessConquest {
 
         public void Run() {
             if (IsDedicatedServer) {
-                //Dispatcher.Initialize();
+                typeof(Dispatcher).GetMethod("Initialize", BindingFlags.Static | BindingFlags.NonPublic)?.Invoke(null, null);
                 Task.Factory.StartNew(
                     delegate {
                         while (true) {

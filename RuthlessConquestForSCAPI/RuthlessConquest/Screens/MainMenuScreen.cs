@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
 using Engine;
 using Engine.Graphics;
 using Engine.Input;
@@ -189,26 +186,7 @@ namespace RuthlessConquest {
                 ScreensManager.SwitchScreen("RCCredits");
             }
             if (SwitchLanguageButton.IsClicked) {
-                IOrderedEnumerable<KeyValuePair<string, CultureInfo>> sorted = LanguageControl.LanguageTypes.OrderBy(item => {
-                        if (item.Key == "en-US") {
-                            return 0;
-                        }
-                        if (item.Key == "zh-CN") {
-                            return 1;
-                        }
-                        return 2;
-                    }
-                );
-                DialogsManager.ShowDialog(
-                    null,
-                    new ListSelectionDialog(
-                        null,
-                        sorted,
-                        70f,
-                        item => ((KeyValuePair<string, CultureInfo>)item).Value.NativeName,
-                        delegate(object item) { LanguageControl.ChangeLanguage(((KeyValuePair<string, CultureInfo>)item).Key); }
-                    )
-                );
+                LanguageControl.CreateLanguageSelectionDialog(null);
             }
             if (Input.Back
                 || SCEntryButton.IsClicked) {

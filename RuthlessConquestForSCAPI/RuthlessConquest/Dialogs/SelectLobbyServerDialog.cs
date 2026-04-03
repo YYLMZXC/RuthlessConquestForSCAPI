@@ -1,19 +1,30 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using Engine;
 using Game;
 
 namespace RuthlessConquest {
     public class SelectLobbyServerDialog : ListSelectionDialog {
+        public class NameAndServerDescription {
+            public string Name;
+            public ServerDescription Description;
+
+            public NameAndServerDescription(string name, ServerDescription description) {
+                Name = name;
+                Description = description;
+            }
+        }
+
         public const string fName = "RCSelectLobbyServerDialog";
 
         public class SelectLobbyServerItemWidget : CanvasWidget {
             public SelectLobbyServerItemWidget(object item) {
-                if (item is not KeyValuePair<string, ServerDescription> pair) {
+                if (item is not NameAndServerDescription pair) {
                     return;
                 }
                 Size = new Vector2(560f, 60f);
                 HorizontalAlignment = WidgetAlignment.Center;
-                ServerDescription desc = pair.Value;
+                ServerDescription desc = pair.Description;
                 IsEnabled = desc != null;
                 StackPanelWidget root = new() { Direction = LayoutDirection.Horizontal };
                 AddChildren(root);
@@ -34,14 +45,14 @@ namespace RuthlessConquest {
                 );
                 string ip = desc?.Address.Address.ToString();
                 if (desc == null
-                    || pair.Key == ip) {
+                    || pair.Name == ip) {
                     root.AddChildren(
                         new CanvasWidget {
                             VerticalAlignment = WidgetAlignment.Center,
                             Size = new Vector2(310f, 24f),
                             Margin = new Vector2(10f, 0f),
                             Children = {
-                                new LabelWidget { Text = pair.Key, Color = IsEnabled ? Color.White : Color.Gray, FontScale = 0.75f, Ellipsis = true }
+                                new LabelWidget { Text = pair.Name, Color = IsEnabled ? Color.White : Color.Gray, FontScale = 0.75f, Ellipsis = true }
                             }
                         }
                     );
@@ -54,7 +65,7 @@ namespace RuthlessConquest {
                     panel1.AddChildren(
                         new CanvasWidget {
                             Size = new Vector2(310f, 24f),
-                            Children = { new LabelWidget { Text = pair.Key, Color = Color.White, FontScale = 0.75f, Ellipsis = true } }
+                            Children = { new LabelWidget { Text = pair.Name, Color = Color.White, FontScale = 0.75f, Ellipsis = true } }
                         }
                     );
                     panel1.AddChildren(
@@ -91,26 +102,28 @@ namespace RuthlessConquest {
 
         public SelectLobbyServerDialog(GameCreationParameters creationParameters) : base(
             LanguageControl.Get(fName, "1"),
-            GetServersDictionary(),
+            GetServersList(),
             60f,
             o => new SelectLobbyServerItemWidget(o),
             o => {
-                if (o is KeyValuePair<string, ServerDescription> pair
-                    && pair.Value != null) {
-                    DialogsManager.ShowDialog(null, new ConnectingDialog(creationParameters, ConnectingDialog.GameType.Internet, pair.Value));
+                if (o is NameAndServerDescription pair
+                    && pair.Description != null) {
+                    DialogsManager.ShowDialog(null, new ConnectingDialog(creationParameters, ConnectingDialog.GameType.Internet, pair.Description));
                 }
             }
         ) { }
 
-        public static Dictionary<string, ServerDescription> GetServersDictionary() {
-            Dictionary<string, ServerDescription> servers = new();
+        public static List<NameAndServerDescription> GetServersList() {
+            List<NameAndServerDescription> servers = [];
             foreach (ServerDescription server in ServersManager.DiscoveredServers) {
                 if (ServersManager.ServerAddresses.TryGetValue(server.Address, out string name)) {
-                    servers.Add(name, server);
+                    servers.Add(new NameAndServerDescription(name, server));
                 }
             }
             foreach (string name in SettingsManager.LobbyServers) {
-                servers.TryAdd(name, null);
+                if (servers.All(s => s.Name != name)) {
+                    servers.Add(new NameAndServerDescription(name, null));
+                }
             }
             return servers;
         }
