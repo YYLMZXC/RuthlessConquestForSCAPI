@@ -12,17 +12,30 @@ namespace RuthlessConquest {
         public HashSet<Ship> Ships => publicShips;
         public int[] FactionOwnShips = new int[7];
 
-        public ShipsModule(Game game) : base(game) {
-            /*game.EntityAdded += delegate(Entity e) {
-                if (e is Ship item) {
-                    publicShips.Add(item);
-                }
-            };
-            game.EntityRemoved += delegate(Entity e) {
-                if (e is Ship item2) {
-                    publicShips.Remove(item2);
-                }
-            };*/
+        // Ship object pool to reduce GC pressure
+        private readonly Stack<Ship> _shipPool = new();
+        private const int MaxPoolSize = 1000;
+
+        public ShipsModule(Game game) : base(game) { }
+
+        /// <summary>
+        /// Get a Ship from the pool or create a new one if pool is empty.
+        /// </summary>
+        public Ship GetShip(Faction faction, Faction giftToFaction, Point2 position, Planet source, IEnumerable<Planet> route) {
+            Ship ship = _shipPool.Count > 0 ? _shipPool.Pop() : new Ship();
+            ship.Initialize(faction, giftToFaction, position, source, route);
+            return ship;
+        }
+
+        /// <summary>
+        /// Return a Ship to the pool for reuse.
+        /// </summary>
+        public void ReturnShip(Ship ship) {
+            if (ship == null || _shipPool.Count >= MaxPoolSize) {
+                return;
+            }
+            ship.Reset();
+            _shipPool.Push(ship);
         }
 
         public void SendShips(Planet source, Planet destination, int count, Faction giftToFaction) {
@@ -41,7 +54,7 @@ namespace RuthlessConquest {
             Point2 point2 = length > 0 ? point * source.Radius / length / 2 : Point2.Zero;
             for (int i = 0; i < count; i++) {
                 Point2 position = source.Position + point2 + new Point2(StepModule.Random.Int(-100, 100), StepModule.Random.Int(-100, 100));
-                Game.AddEntity(new Ship(source.Faction, giftToFaction, position, source, route));
+                Game.AddEntity(GetShip(source.Faction, giftToFaction, position, source, route));
             }
             source.ShipsCount -= count;
             if (SettingsManager.DisplayMoreNotices) {
@@ -95,7 +108,7 @@ namespace RuthlessConquest {
                 Point2 position = point2;
                 position += point3 * StepModule.Random.Int(5000, 5000 + shipsCount * 30);
                 position += point4 * StepModule.Random.Int(-shipsCount * 20, shipsCount * 20);
-                Game.AddEntity(new Ship(faction, Faction.None, position, null, route));
+                Game.AddEntity(GetShip(faction, Faction.None, position, null, route));
             }
         }
 

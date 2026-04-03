@@ -29,11 +29,40 @@ namespace RuthlessConquest {
         }
 
         public Ship(Faction faction, Faction giftToFaction, Point2 position, Planet source, IEnumerable<Planet> route) : this() {
+            Initialize(faction, giftToFaction, position, source, route);
+        }
+
+        /// <summary>
+        /// Initialize or reinitialize the ship with new parameters.
+        /// Used by object pool to reuse Ship instances.
+        /// </summary>
+        public void Initialize(Faction faction, Faction giftToFaction, Point2 position, Planet source, IEnumerable<Planet> route) {
             Faction = faction;
             GiftToFaction = giftToFaction;
             Position = position;
             Source = source;
-            Route.AddRange(route);
+            RouteIndex = 0;
+            Velocity = Point2.Zero;
+            Route.Clear();
+            if (route != null) {
+                Route.AddRange(route);
+            }
+        }
+
+        /// <summary>
+        /// Reset the ship state before returning to pool.
+        /// </summary>
+        public void Reset() {
+            Faction = Faction.Neutral;
+            GiftToFaction = Faction.None;
+            Position = Point2.Zero;
+            Velocity = Point2.Zero;
+            Source = null;
+            RouteIndex = 0;
+            Route.Clear();
+            Body.GridRadius = 0;
+            Body.RepelFactor = 0;
+            Body.GridQueryIndex = -1;
         }
 
         public override void Serialize(InputArchive archive) {
@@ -182,7 +211,11 @@ namespace RuthlessConquest {
                 if (explode && ParticlesModule.ParticleSystems.Count(p => p is ExplosionParticleSystem) < 75) {
                     ParticlesModule.AddParticleSystem(new ExplosionParticleSystem(new Vector2(Position), velocity, 1f, 1f, GetColor()));
                 }
+                // Save reference before RemoveEntity sets Game to null
+                var shipsModule = Game.ShipsModule;
                 Game.RemoveEntity(this);
+                // Return to pool after removal
+                shipsModule.ReturnShip(this);
             }
         }
 
