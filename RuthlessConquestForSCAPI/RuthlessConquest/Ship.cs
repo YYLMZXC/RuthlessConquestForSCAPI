@@ -23,6 +23,12 @@ namespace RuthlessConquest {
         public Planet Source { get; set; }
         public DynamicArray<Planet> Route { get; } = new();
 
+        /// <summary>
+        /// Whether this ship has ever been visible on screen.
+        /// Once visible, we assume it stays visible until destroyed to avoid repeated frustum checks.
+        /// </summary>
+        public bool WasVisible { get; set; }
+
         public Ship() {
             Body = new Body();
             Body.Tag = this;
@@ -63,6 +69,7 @@ namespace RuthlessConquest {
             Body.GridRadius = 0;
             Body.RepelFactor = 0;
             Body.GridQueryIndex = -1;
+            WasVisible = false;
         }
 
         public override void Serialize(InputArchive archive) {

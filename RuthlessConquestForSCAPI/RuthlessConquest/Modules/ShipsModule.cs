@@ -54,7 +54,9 @@ namespace RuthlessConquest {
             Point2 point2 = length > 0 ? point * source.Radius / length / 2 : Point2.Zero;
             for (int i = 0; i < count; i++) {
                 Point2 position = source.Position + point2 + new Point2(StepModule.Random.Int(-100, 100), StepModule.Random.Int(-100, 100));
-                Game.AddEntity(GetShip(source.Faction, giftToFaction, position, source, route));
+                Ship ship = GetShip(source.Faction, giftToFaction, position, source, route);
+                ship.WasVisible = true; // Ships from planets are always visible since planets are always on screen
+                Game.AddEntity(ship);
             }
             source.ShipsCount -= count;
             if (SettingsManager.DisplayMoreNotices) {
@@ -113,8 +115,42 @@ namespace RuthlessConquest {
         }
 
         public void Draw(Color colorTransform) {
+            // Calculate view frustum bounds in world coordinates
+            var screenMatrix = CameraModule.ScreenToWorldMatrix;
+            var gameWidget = Game.Screen?.GameWidget;
+
+            // Fallback: if gameWidget is null, draw all ships without culling
+            if (gameWidget == null) {
+                foreach (Ship ship in Ships) {
+                    ship.Draw(colorTransform);
+                }
+                return;
+            }
+
+            // Transform screen corners to world coordinates
+            Vector2 screenSize = gameWidget.GlobalBounds.Size();
+            Vector2 worldMin = Vector2.Transform(Vector2.Zero, screenMatrix);
+            Vector2 worldMax = Vector2.Transform(screenSize, screenMatrix);
+
+            // Handle coordinate flipping and add margin for ship size (~200 units)
+            float minX = MathUtils.Min(worldMin.X, worldMax.X) - 200f;
+            float maxX = MathUtils.Max(worldMin.X, worldMax.X) + 200f;
+            float minY = MathUtils.Min(worldMin.Y, worldMax.Y) - 200f;
+            float maxY = MathUtils.Max(worldMin.Y, worldMax.Y) + 200f;
+
             foreach (Ship ship in Ships) {
-                ship.Draw(colorTransform);
+                // If ship was ever visible, skip frustum check
+                if (ship.WasVisible) {
+                    ship.Draw(colorTransform);
+                    continue;
+                }
+
+                // Check if ship is in view frustum
+                var pos = ship.Position;
+                if (pos.X >= minX && pos.X <= maxX && pos.Y >= minY && pos.Y <= maxY) {
+                    ship.WasVisible = true;
+                    ship.Draw(colorTransform);
+                }
             }
         }
 
