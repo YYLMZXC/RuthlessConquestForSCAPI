@@ -106,9 +106,7 @@ namespace RuthlessConquest {
         }
 
         public override void Draw(DrawContext dc) {
-            if (!ScreensManager.IsAnimating) {
-                Display.Clear(Color.Black, 1f, 0);
-            }
+            // Clear is handled by BackgroundWidget child
         }
 
         public override void Overdraw(DrawContext dc) {
