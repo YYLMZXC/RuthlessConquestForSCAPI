@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Engine;
 using Engine.OldSerialization;
 
@@ -64,6 +63,11 @@ namespace RuthlessConquest {
 
         public AttackPlan BestStrategyPlan;
 
+        // Reusable buffers to avoid GC pressure from LINQ allocations
+        private readonly List<Planet> _myPlanetsBuffer = new();
+        private readonly List<Planet> _enemyPlanetsBuffer = new();
+        private readonly List<Planet> _enemyOnlyPlanetsBuffer = new();
+
         public WiseAIPlayer() { }
 
         public WiseAIPlayer(PlayerDescription playerDescription, int level) : base(playerDescription) => Level = level;
@@ -117,24 +121,41 @@ namespace RuthlessConquest {
             }
         }
 
+        /// <summary>
+        /// Fills planet buffers with pre-filtered lists, avoiding LINQ allocations.
+        /// </summary>
+        private void FillPlanetBuffers() {
+            _myPlanetsBuffer.Clear();
+            _enemyPlanetsBuffer.Clear();
+            _enemyOnlyPlanetsBuffer.Clear();
+
+            foreach (var p in PlanetsModule.Planets) {
+                if (p.Faction == Faction) {
+                    _myPlanetsBuffer.Add(p);
+                } else {
+                    _enemyPlanetsBuffer.Add(p);
+                    if (p.Faction != Faction.Neutral) {
+                        _enemyOnlyPlanetsBuffer.Add(p);
+                    }
+                }
+            }
+        }
+
         public void Move() {
             if (Game.CreationParameters.ShipRange > 20000) {
                 return;
             }
-            List<Planet> list = PlanetsModule.Planets.Where(p => p.Faction == Faction).ToList();
-            if (list.Count <= 0) {
+            FillPlanetBuffers();
+            if (_myPlanetsBuffer.Count <= 0) {
                 return;
             }
-            List<Planet> list2 = (from p in PlanetsModule.Planets.Where(p => p.Faction != Faction).ToList()
-                where p.Faction != Faction && p.Faction != Faction.Neutral
-                select p).ToList();
             int num = 0;
             Planet planet = null;
             int num2 = 0;
             DynamicArray<Planet> dynamicArray = null;
             for (int i = 0; i < 100; i++) {
-                Planet source = list[StepModule.Random.Int(list.Count)];
-                Planet target = list[StepModule.Random.Int(list.Count)];
+                Planet source = _myPlanetsBuffer[StepModule.Random.Int(_myPlanetsBuffer.Count)];
+                Planet target = _myPlanetsBuffer[StepModule.Random.Int(_myPlanetsBuffer.Count)];
                 if (source == target
                     || source.ShipsCount < 8) {
                     continue;
@@ -143,19 +164,26 @@ namespace RuthlessConquest {
                 if (routeDistance <= 0) {
                     continue;
                 }
-                int num3 = list2.Where(p => ShipsModule.TestReachability(p.Position, source.Position)).Sum(p => p.ShipsCount);
+                // Replace LINQ Sum with for loop
+                int num3 = 0;
+                for (int j = 0; j < _enemyOnlyPlanetsBuffer.Count; j++) {
+                    var ep = _enemyOnlyPlanetsBuffer[j];
+                    if (ShipsModule.TestReachability(ep.Position, source.Position)) {
+                        num3 += ep.ShipsCount;
+                    }
+                }
                 int num4 = source.ShipsCount - num3 * 7 / 10;
                 if (num4 < 8) {
                     continue;
                 }
-                int num5 = SafeMin(20000, list2, p => RouteFinderModule.GetRouteDistance(source, p));
-                int num6 = SafeMin(20000, list2, p => RouteFinderModule.GetRouteDistance(target, p));
+                int num5 = SafeMin(20000, _enemyOnlyPlanetsBuffer, source);
+                int num6 = SafeMin(20000, _enemyOnlyPlanetsBuffer, target);
                 int num7 = 100 * (num5 - num6) / routeDistance;
                 if (BestStrategyPlan != null) {
-                    if (BestStrategyPlan.AttackRoutes.Any(r => r.Source == target)) {
+                    if (HasAttackRouteFrom(BestStrategyPlan, target)) {
                         num7 += 60;
                     }
-                    if (BestStrategyPlan.AttackRoutes.Any(r => r.Source == source)) {
+                    if (HasAttackRouteFrom(BestStrategyPlan, source)) {
                         num7 -= 1000;
                     }
                 }
@@ -187,6 +215,18 @@ namespace RuthlessConquest {
             }
         }
 
+        /// <summary>
+        /// Checks if an attack plan has a route from the specified planet.
+        /// </summary>
+        private static bool HasAttackRouteFrom(AttackPlan plan, Planet source) {
+            for (int i = 0; i < plan.AttackRoutes.Count; i++) {
+                if (plan.AttackRoutes[i].Source == source) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public void Attack() {
             int num;
             int num2;
@@ -205,12 +245,10 @@ namespace RuthlessConquest {
                     break;
                 default: throw new InvalidOperationException("Invalid level");
             }
-            List<Planet> list = PlanetsModule.Planets.Where(p => p.Faction == Faction).ToList();
-            List<Planet> list2 = PlanetsModule.Planets.Where(p => p.Faction != Faction).ToList();
-            List<Planet> source = list2.Where(p => p.Faction != Faction && p.Faction != Faction.Neutral).ToList();
+            FillPlanetBuffers();
             Faction faction = FindStrongestEnemyFaction();
-            if (list.Count <= 0
-                || list2.Count <= 0) {
+            if (_myPlanetsBuffer.Count <= 0
+                || _enemyPlanetsBuffer.Count <= 0) {
                 return;
             }
             // Precompute planets that have our ships en route to avoid O(ships × planets) complexity
@@ -223,19 +261,19 @@ namespace RuthlessConquest {
                 }
             }
             DynamicArray<AttackPlan> dynamicArray = new();
-            foreach (Planet ep in list2) {
+            foreach (Planet ep in _enemyPlanetsBuffer) {
                 if (planetsWithEnRouteShips.Contains(ep)) {
                     continue;
                 }
-                int num3 = SafeMin(20000, list, p => IntMath.ApproxDistance(p.Position, ep.Position)) + 3000;
+                int num3 = SafeMinDistance(20000, _myPlanetsBuffer, ep.Position) + 3000;
                 AttackPlan plan = new() { Target = ep };
-                foreach (Planet item in list) {
+                foreach (Planet item in _myPlanetsBuffer) {
                     if (!ShipsModule.TestReachability(item.Position, ep.Position)) {
                         continue;
                     }
                     int num4 = IntMath.ApproxDistance(ep.Position, item.Position);
                     if (num4 <= num3) {
-                        int num5 = SafeMin(20000, source.Where(p => p != ep), p => RouteFinderModule.GetRouteDistance(plan.Target, p));
+                        int num5 = SafeMinRouteDistanceExcluding(20000, _enemyOnlyPlanetsBuffer, ep);
                         int num6 = MathUtils.Clamp(100 * num5 / 5000, 50, 100);
                         int num7 = item.ShipsCount * num6 / 100;
                         plan.ShipsAvailable += num7;
@@ -244,19 +282,23 @@ namespace RuthlessConquest {
                     }
                 }
                 if (plan.AttackRoutes.Count > 0) {
-                    plan.ReinforcementsCount = list2.Where(p => p != ep && ShipsModule.TestReachability(p.Position, ep.Position))
-                        .Sum(p => p.ShipsCount);
+                    // Calculate reinforcements without LINQ
+                    int reinforcements = 0;
+                    for (int i = 0; i < _enemyPlanetsBuffer.Count; i++) {
+                        var p = _enemyPlanetsBuffer[i];
+                        if (p != ep && ShipsModule.TestReachability(p.Position, ep.Position)) {
+                            reinforcements += p.ShipsCount;
+                        }
+                    }
+                    plan.ReinforcementsCount = reinforcements;
                     dynamicArray.Add(plan);
                 }
             }
             foreach (AttackPlan plan2 in dynamicArray) {
-                int num8 = SafeMin(
-                    20000,
-                    source.Where(p => p.Faction != plan2.Target.Faction),
-                    p => RouteFinderModule.GetRouteDistance(plan2.Target, p)
-                );
+                int num8 = SafeMinRouteDistanceByFaction(20000, _enemyOnlyPlanetsBuffer, plan2.Target);
                 int num9 = plan2.Target.ShipsCount + plan2.ReinforcementsCount / 5;
-                for (int i = 0; i < plan2.Target.Satellites.Count(); i++) {
+                int satelliteCount = plan2.Target.Satellites.Count;
+                for (int i = 0; i < satelliteCount; i++) {
                     num9 = num9 * 3 / 2 + 15;
                 }
                 plan2.ScoreStrength += MathUtils.Min(100 * plan2.ShipsAvailable / (num9 + 1), 1000);
@@ -273,7 +315,7 @@ namespace RuthlessConquest {
                     plan2.ScoreStrategy *= 2L;
                 }
                 plan2.ScoreStrategy *= 2 + plan2.AttackRoutes.Count;
-                for (int j = 0; j < plan2.Target.Satellites.Count(); j++) {
+                for (int j = 0; j < satelliteCount; j++) {
                     plan2.ScoreStrategy = plan2.ScoreStrategy * 9 / 10;
                 }
                 if (Level > 0) {
@@ -283,8 +325,8 @@ namespace RuthlessConquest {
                     }
                 }
             }
-            BestStrategyPlan = dynamicArray.OrderByDescending(p => p.ScoreStrategy).FirstOrDefault();
-            AttackPlan attackPlan = dynamicArray.OrderByDescending(p => p.ScoreStrength * p.ScoreStrategy).FirstOrDefault();
+            BestStrategyPlan = FindMaxByScoreStrategy(dynamicArray);
+            AttackPlan attackPlan = FindMaxByStrengthStrategy(dynamicArray);
             if (attackPlan == null) {
                 return;
             }
@@ -294,7 +336,8 @@ namespace RuthlessConquest {
             if (attackPlan.Target.DefenceFactor > 0) {
                 num11 = num11 * attackPlan.Target.DefenceFactor / 100;
             }
-            for (int k = 0; k < attackPlan.Target.Satellites.Count(); k++) {
+            int attackSatCount = attackPlan.Target.Satellites.Count;
+            for (int k = 0; k < attackSatCount; k++) {
                 num11 = num11 * 2 / 3;
             }
             if (num11 <= 0) {
@@ -321,17 +364,53 @@ namespace RuthlessConquest {
             }
         }
 
+        /// <summary>
+        /// Finds the attack plan with the highest ScoreStrategy without LINQ allocations.
+        /// </summary>
+        private static AttackPlan FindMaxByScoreStrategy(DynamicArray<AttackPlan> plans) {
+            AttackPlan best = null;
+            long bestScore = long.MinValue;
+            for (int i = 0; i < plans.Count; i++) {
+                if (plans[i].ScoreStrategy > bestScore) {
+                    bestScore = plans[i].ScoreStrategy;
+                    best = plans[i];
+                }
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// Finds the attack plan with the highest ScoreStrength * ScoreStrategy without LINQ allocations.
+        /// </summary>
+        private static AttackPlan FindMaxByStrengthStrategy(DynamicArray<AttackPlan> plans) {
+            AttackPlan best = null;
+            long bestScore = long.MinValue;
+            for (int i = 0; i < plans.Count; i++) {
+                long score = plans[i].ScoreStrength * plans[i].ScoreStrategy;
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = plans[i];
+                }
+            }
+            return best;
+        }
+
         public void Satellite() {
             Planet planet = null;
             int num = 0;
-            List<Planet> list = PlanetsModule.Planets.Where(p => p.Faction == Faction).ToList();
+            FillPlanetBuffers();
             Faction faction = FindStrongestEnemyFaction();
-            foreach (Planet planet2 in list) {
+            foreach (Planet planet2 in _myPlanetsBuffer) {
                 if (planet2.CanLaunchSatellite(false)
                     && planet2.ShipsCount > planet2.GetSatelliteCost() + 70) {
-                    int x = PlanetsModule.Planets.Where(p => p.Faction != Faction && p.Faction != Faction.Neutral)
-                        .ToList()
-                        .Count(p => ShipsModule.TestReachability(planet2.Position, p.Position));
+                    // Count reachable enemy planets without LINQ
+                    int x = 0;
+                    for (int i = 0; i < _enemyOnlyPlanetsBuffer.Count; i++) {
+                        var ep = _enemyOnlyPlanetsBuffer[i];
+                        if (ShipsModule.TestReachability(planet2.Position, ep.Position)) {
+                            x++;
+                        }
+                    }
                     bool num2 = IntMath.ApproxLength(100 * (planet2.Position - Game.WorldSize / 2) / (Game.WorldSize / 2)) < 60;
                     int num3 = 10 * MathUtils.Min(x, 4);
                     if (num2) {
@@ -356,9 +435,10 @@ namespace RuthlessConquest {
             while (faction <= Faction.Faction6) {
                 if (faction != Faction) {
                     int num2 = 0;
-                    foreach (Planet item in PlanetsModule.Planets.Where(p => p.Faction == faction)) {
-                        if (item.ProductionPeriod > 0) {
-                            num2 += 10000 / item.ProductionPeriod;
+                    // Use for loop instead of LINQ
+                    foreach (var p in PlanetsModule.Planets) {
+                        if (p.Faction == faction && p.ProductionPeriod > 0) {
+                            num2 += 10000 / p.ProductionPeriod;
                         }
                     }
                     if (num2 > num) {
@@ -372,12 +452,66 @@ namespace RuthlessConquest {
             return result;
         }
 
-        public static int SafeMin(int initial, IEnumerable<Planet> e, Func<Planet, int> selector) {
-            int num = initial;
-            foreach (Planet item in e) {
-                num = Math.Min(selector(item), num);
+        /// <summary>
+        /// Finds minimum distance from a planet to any planet in the list.
+        /// </summary>
+        private static int SafeMinDistance(int initial, List<Planet> planets, Point2 position) {
+            int result = initial;
+            for (int i = 0; i < planets.Count; i++) {
+                int dist = IntMath.ApproxDistance(planets[i].Position, position);
+                if (dist < result) {
+                    result = dist;
+                }
             }
-            return num;
+            return result;
+        }
+
+        /// <summary>
+        /// Finds minimum route distance from a planet to any planet in the list, excluding a specific planet.
+        /// </summary>
+        private int SafeMinRouteDistanceExcluding(int initial, List<Planet> planets, Planet exclude) {
+            int result = initial;
+            for (int i = 0; i < planets.Count; i++) {
+                var p = planets[i];
+                if (p != exclude) {
+                    int dist = RouteFinderModule.GetRouteDistance(exclude, p);
+                    if (dist < result) {
+                        result = dist;
+                    }
+                }
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Finds minimum route distance to planets with different faction than the target.
+        /// </summary>
+        private int SafeMinRouteDistanceByFaction(int initial, List<Planet> planets, Planet target) {
+            int result = initial;
+            for (int i = 0; i < planets.Count; i++) {
+                var p = planets[i];
+                if (p.Faction != target.Faction) {
+                    int dist = RouteFinderModule.GetRouteDistance(target, p);
+                    if (dist < result) {
+                        result = dist;
+                    }
+                }
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Finds minimum route distance from a source planet to any planet in the list.
+        /// </summary>
+        private int SafeMin(int initial, List<Planet> planets, Planet source) {
+            int result = initial;
+            for (int i = 0; i < planets.Count; i++) {
+                int dist = RouteFinderModule.GetRouteDistance(source, planets[i]);
+                if (dist < result) {
+                    result = dist;
+                }
+            }
+            return result;
         }
     }
 }
