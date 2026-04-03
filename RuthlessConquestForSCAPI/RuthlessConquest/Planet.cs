@@ -20,7 +20,21 @@ namespace RuthlessConquest {
             }
         }
 
-        //public static Dictionary<int, string> CountStrings = new();
+        // Cache for ShipsCount.ToString() to avoid per-frame allocations
+        private static readonly Dictionary<int, string> _countStrings = new();
+        private static readonly Dictionary<int, string> _noticeCountStrings = new();
+
+        // StringBuilder cache for formatted strings
+        [ThreadStatic]
+        private static System.Text.StringBuilder _sb;
+
+        private static System.Text.StringBuilder GetStringBuilder() {
+            if (_sb == null) {
+                _sb = new System.Text.StringBuilder(32);
+            }
+            return _sb;
+        }
+
         public static DepthStencilState RangeFillDepthStencilState = new() {
             DepthBufferFunction = CompareFunction.NotEqual, DepthBufferTestEnable = true, DepthBufferWriteEnable = true
         };
@@ -411,11 +425,11 @@ namespace RuthlessConquest {
                 }
                 color2 *= colorTransform;
                 color3 *= colorTransform;
-                /*if (!CountStrings.TryGetValue(ShipsCount, out string value)) {
-                    value = ShipsCount.ToString();
-                    CountStrings.Add(ShipsCount, value);
-                }*/
-                string countString = ShipsCount.ToString();
+                // Use cached string for ShipsCount to avoid per-frame allocations
+                if (!_countStrings.TryGetValue(ShipsCount, out string countString)) {
+                    countString = ShipsCount.ToString();
+                    _countStrings[ShipsCount] = countString;
+                }
                 TextAnchor anchor = SettingsManager.DisplayProductionRateOfPlanets
                     ? TextAnchor.Bottom | TextAnchor.HorizontalCenter
                     : TextAnchor.Center;
@@ -440,11 +454,28 @@ namespace RuthlessConquest {
                 if (SettingsManager.DisplayProductionRateOfPlanets) {
                     string extraString;
                     if (NoProductionSteps > 0) {
-                        extraString = $"{NoProductionSteps / 60f:0}s";
+                        // Format: "{NoProductionSteps / 60f:0}s"
+                        int seconds = NoProductionSteps / 60;
+                        var sb = GetStringBuilder();
+                        sb.Clear();
+                        sb.Append(seconds);
+                        sb.Append('s');
+                        extraString = sb.ToString();
                     }
                     else {
                         bool small = Math.Abs(ProductionRateForDisplay) < 10;
-                        extraString = $"{ProductionRateForDisplay.ToString(small ? "+0.0;-#;0" : "+0;-#;0")}/m";
+                        // Format: "{ProductionRateForDisplay.ToString(format)}/m"
+                        var sb = GetStringBuilder();
+                        sb.Clear();
+                        if (ProductionRateForDisplay >= 0) sb.Append('+');
+                        if (small) {
+                            sb.Append(ProductionRateForDisplay.ToString("0.0"));
+                        }
+                        else {
+                            sb.Append(((int)ProductionRateForDisplay).ToString());
+                        }
+                        sb.Append("/m");
+                        extraString = sb.ToString();
                     }
                     fontBatch2D.QueueText(
                         extraString,
@@ -461,8 +492,14 @@ namespace RuthlessConquest {
                 && !IsControllingPlayerPlanet
                 && Faction != Faction.Neutral
                 && SettingsManager.DisplayProductionRateOfPlanets) {
+                // Format: "{NoProductionSteps / 60f:0}s"
+                int secondsDisplay = NoProductionSteps / 60;
+                var sbDisplay = GetStringBuilder();
+                sbDisplay.Clear();
+                sbDisplay.Append(secondsDisplay);
+                sbDisplay.Append('s');
                 fontBatch2D.QueueText(
-                    $"{NoProductionSteps / 60f:0}s",
+                    sbDisplay.ToString(),
                     new Vector2(Position),
                     0f,
                     Color.Gray,
@@ -495,8 +532,13 @@ namespace RuthlessConquest {
                 && SentShipsNotices.Count > 0) {
                 SentShipsNotices.RemoveWhere(notice => StepModule.StepIndex - notice.StepIndex > 150);
                 foreach (SentShipNotice notice in SentShipsNotices) {
+                    // Use cached string for notice count
+                    if (!_noticeCountStrings.TryGetValue(notice.Count, out string noticeCountStr)) {
+                        noticeCountStr = notice.Count.ToString();
+                        _noticeCountStrings[notice.Count] = noticeCountStr;
+                    }
                     fontBatch2D.QueueText(
-                        notice.Count.ToString(),
+                        noticeCountStr,
                         notice.Position,
                         0f,
                         Color.White,
