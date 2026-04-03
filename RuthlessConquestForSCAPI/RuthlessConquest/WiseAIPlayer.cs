@@ -213,9 +213,18 @@ namespace RuthlessConquest {
                 || list2.Count <= 0) {
                 return;
             }
+            // Precompute planets that have our ships en route to avoid O(ships × planets) complexity
+            HashSet<Planet> planetsWithEnRouteShips = new HashSet<Planet>();
+            foreach (var ship in ShipsModule.Ships) {
+                if (ship.Faction == Faction) {
+                    foreach (var planet in ship.Route) {
+                        planetsWithEnRouteShips.Add(planet);
+                    }
+                }
+            }
             DynamicArray<AttackPlan> dynamicArray = new();
             foreach (Planet ep in list2) {
-                if (ShipsModule.Ships.Any(s => s.Faction == Faction && s.Route.Contains(ep))) {
+                if (planetsWithEnRouteShips.Contains(ep)) {
                     continue;
                 }
                 int num3 = SafeMin(20000, list, p => IntMath.ApproxDistance(p.Position, ep.Position)) + 3000;
