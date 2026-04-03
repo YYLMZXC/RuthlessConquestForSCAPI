@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Engine;
+using Engine.Graphics;
 using Engine.OldSerialization;
 
 namespace RuthlessConquest {
@@ -124,6 +125,7 @@ namespace RuthlessConquest {
             ShipsModule.Draw(colorTransform);
             PlanetsModule.Draw(colorTransform);
             ParticlesModule.Draw(colorTransform, 1);
+            CameraModule.PrimitivesRenderer.Flush(CameraModule.WorldToScreenMatrix * PrimitivesRenderer2D.ViewportMatrix());
         }
     }
 }

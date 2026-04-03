@@ -109,7 +109,6 @@ namespace RuthlessConquest {
             foreach (Player player in Players) {
                 player.Draw(colorTransform);
             }
-            CameraModule.PrimitivesRenderer.Flush(CameraModule.WorldToScreenMatrix * PrimitivesRenderer2D.ViewportMatrix());
         }
 
         public void Step() {

@@ -103,7 +103,6 @@ namespace RuthlessConquest {
             foreach (Ship ship in Ships) {
                 ship.Draw(colorTransform);
             }
-            CameraModule.PrimitivesRenderer.Flush(CameraModule.WorldToScreenMatrix * PrimitivesRenderer2D.ViewportMatrix());
         }
 
         public int CountFactionShips(Faction faction) =>

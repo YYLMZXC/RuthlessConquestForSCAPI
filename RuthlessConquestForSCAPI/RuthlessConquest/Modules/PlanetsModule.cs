@@ -92,7 +92,6 @@ namespace RuthlessConquest {
             foreach (Planet planet3 in Planets) {
                 planet3.DrawOverlays(colorTransform);
             }
-            CameraModule.PrimitivesRenderer.Flush(CameraModule.WorldToScreenMatrix * PrimitivesRenderer2D.ViewportMatrix());
         }
 
         public void FindReachablePlanetsSet(DynamicArray<Planet> set) {

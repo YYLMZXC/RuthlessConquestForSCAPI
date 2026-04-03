@@ -43,7 +43,6 @@ namespace RuthlessConquest {
                     tmpParticleSystem.Draw(CameraModule, colorTransform);
                 }
             }
-            CameraModule.PrimitivesRenderer.Flush(CameraModule.WorldToScreenMatrix * PrimitivesRenderer2D.ViewportMatrix());
         }
     }
 }
