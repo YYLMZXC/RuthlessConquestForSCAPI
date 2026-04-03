@@ -222,11 +222,12 @@ namespace RuthlessConquest {
             }
             if (Time.PeriodicEvent(0.25, 0.0)) {
                 GameDescription gameDescription = (GameDescription)GamesList.SelectedItem;
-                IOrderedEnumerable<GameDescription> orderedEnumerable = from s in ServersManager.DiscoveredServers.SelectMany(s => s.GameDescriptions)
+                List<GameDescription> list = (from s in ServersManager.DiscoveredServers.SelectMany(s => s.GameDescriptions)
                     orderby (s.ServerDescription.IsLocal ? "0" : "1") + s.TicksSinceStart.ToString("D10") + s.GameId.ToString("D10")
-                    select s;
+                    select s).ToList();
+                HashSet<GameDescription> set = new(list);
                 GamesList.ClearItems();
-                foreach (GameDescription item in orderedEnumerable) {
+                foreach (GameDescription item in list) {
                     GamesList.AddItem(item);
                     if (gameDescription != null
                         && Equals(item.ServerDescription.Address, gameDescription.ServerDescription.Address)
@@ -237,7 +238,7 @@ namespace RuthlessConquest {
                 KeyValuePair<GameDescription, Texture2D>[] array = GameImageTexturesCache.ToArray();
                 for (int i = 0; i < array.Length; i++) {
                     KeyValuePair<GameDescription, Texture2D> keyValuePair = array[i];
-                    if (!orderedEnumerable.Contains(keyValuePair.Key)) {
+                    if (!set.Contains(keyValuePair.Key)) {
                         if (keyValuePair.Value != null) {
                             keyValuePair.Value.Dispose();
                         }
