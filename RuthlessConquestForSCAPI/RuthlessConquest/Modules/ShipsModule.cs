@@ -6,10 +6,10 @@ using Engine.Graphics;
 
 namespace RuthlessConquest {
     public class ShipsModule : Module {
-        public HashSet<Ship> publicShips = [];
+        public DynamicArray<Ship> publicShips = [];
 
         //public DynamicArray<Ship> TmpShipList = [];
-        public HashSet<Ship> Ships => publicShips;
+        public DynamicArray<Ship> Ships => publicShips;
         public int[] FactionOwnShips = new int[7];
 
         // Ship object pool to reduce GC pressure
@@ -17,6 +17,32 @@ namespace RuthlessConquest {
         private const int MaxPoolSize = 1000;
 
         public ShipsModule(Game game) : base(game) { }
+
+        /// <summary>
+        /// Add a ship to the collection with O(1) complexity.
+        /// </summary>
+        public void AddShip(Ship ship) {
+            ship.Index = publicShips.Count;
+            publicShips.Add(ship);
+        }
+
+        /// <summary>
+        /// Remove a ship from the collection with O(1) complexity using swap-with-last.
+        /// </summary>
+        public void RemoveShip(Ship ship) {
+            int idx = ship.Index;
+            if (idx >= 0 && idx < publicShips.Count) {
+                int lastIdx = publicShips.Count - 1;
+                if (idx < lastIdx) {
+                    // Swap with last element
+                    Ship last = publicShips[lastIdx];
+                    publicShips[idx] = last;
+                    last.Index = idx;
+                }
+                publicShips.RemoveAt(lastIdx);
+                ship.Index = -1;
+            }
+        }
 
         /// <summary>
         /// Get a Ship from the pool or create a new one if pool is empty.

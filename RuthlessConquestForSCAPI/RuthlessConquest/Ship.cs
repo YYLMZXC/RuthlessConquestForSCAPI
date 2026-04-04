@@ -29,6 +29,11 @@ namespace RuthlessConquest {
         /// </summary>
         public bool WasVisible { get; set; }
 
+        /// <summary>
+        /// Index in ShipsModule.publicShips for O(1) removal.
+        /// </summary>
+        public int Index = -1;
+
         public Ship() {
             Body = new Body();
             Body.Tag = this;
@@ -70,6 +75,8 @@ namespace RuthlessConquest {
             Body.RepelFactor = 0;
             Body.GridQueryIndex = -1;
             WasVisible = false;
+            Index = -1;
+            EntityIndex = -1;
         }
 
         public override void Serialize(InputArchive archive) {
@@ -93,14 +100,14 @@ namespace RuthlessConquest {
         }
 
         public override void OnAdded() {
-            Game.ShipsModule.Ships.Add(this);
+            Game.ShipsModule.AddShip(this);
             Game.ShipsModule.FactionOwnShips[GiftToFaction == Faction.None ? (int)Faction : (int)GiftToFaction]++;
             Body.GridRadius = 90;
             Body.RepelFactor = Game.CreationParameters.ShipRepelFactor;
         }
 
         public override void OnRemoved() {
-            Game.ShipsModule.Ships.Remove(this);
+            Game.ShipsModule.RemoveShip(this);
             Game.ShipsModule.FactionOwnShips[GiftToFaction == Faction.None ? (int)Faction : (int)GiftToFaction]--;
         }
 
