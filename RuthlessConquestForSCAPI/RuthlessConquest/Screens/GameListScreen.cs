@@ -75,15 +75,18 @@ namespace RuthlessConquest {
                 string text;
                 string text2;
                 string text3;
+                // 预先获取格式字符串，避免重复调用
+                string creatorFormat = LanguageControl.Get(fName, "6");
+                string addressFormat = LanguageControl.Get(fName, "7");
                 if (gameDescription.ServerDescription.IsLocal) {
                     text = LanguageControl.Get(fName, "5");
-                    text2 = string.Format(LanguageControl.Get(fName, "6"), gameDescription.CreationParameters.CreatingPlayerName);
-                    text3 = string.Format(LanguageControl.Get(fName, "7"), ShortenAddress(gameDescription.ServerDescription.Address.Address));
+                    text2 = string.Format(creatorFormat, gameDescription.CreationParameters.CreatingPlayerName);
+                    text3 = string.Format(addressFormat, ShortenAddress(gameDescription.ServerDescription.Address.Address));
                 }
                 else {
                     text = LanguageControl.Get(fName, "8");
-                    text2 = string.Format(LanguageControl.Get(fName, "6"), gameDescription.CreationParameters.CreatingPlayerName);
-                    text3 = string.Format(LanguageControl.Get(fName, "7"), gameDescription.ServerDescription.Name);
+                    text2 = string.Format(creatorFormat, gameDescription.CreationParameters.CreatingPlayerName);
+                    text3 = string.Format(addressFormat, gameDescription.ServerDescription.Name);
                 }
                 string text4 = string.Format(
                     LanguageControl.Get(fName, "9"),
