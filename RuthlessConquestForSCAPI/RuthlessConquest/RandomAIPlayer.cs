@@ -10,6 +10,10 @@ namespace RuthlessConquest {
 
         public int NextMoveStep;
 
+        // Reusable buffers to avoid GC pressure from LINQ allocations
+        private readonly List<Planet> _myPlanetsBuffer = new();
+        private readonly List<Planet> _enemyPlanetsBuffer = new();
+
         public RandomAIPlayer() { }
 
         public RandomAIPlayer(PlayerDescription playerDescription, int level) : base(playerDescription) => Level = level;
@@ -24,6 +28,22 @@ namespace RuthlessConquest {
             base.Serialize(archive);
             archive.Serialize("Level", Level);
             archive.Serialize("NextMoveStep", NextMoveStep);
+        }
+
+        /// <summary>
+        /// Fills planet buffers with pre-filtered lists, avoiding LINQ allocations.
+        /// </summary>
+        private void FillPlanetBuffers() {
+            _myPlanetsBuffer.Clear();
+            _enemyPlanetsBuffer.Clear();
+
+            foreach (var p in PlanetsModule.Planets) {
+                if (p.Faction == Faction) {
+                    _myPlanetsBuffer.Add(p);
+                } else {
+                    _enemyPlanetsBuffer.Add(p);
+                }
+            }
         }
 
         public override void Step() {
@@ -41,15 +61,14 @@ namespace RuthlessConquest {
                 return;
             }
             NextMoveStep = StepModule.StepIndex + StepModule.Random.Int(num / 2, num * 3 / 2);
-            List<Planet> list = PlanetsModule.Planets.Where(p => p.Faction == Faction).ToList();
-            List<Planet> list2 = PlanetsModule.Planets.Where(p => p.Faction != Faction).ToList();
-            if (list.Count <= 0
-                || list2.Count <= 0) {
+            FillPlanetBuffers();
+            if (_myPlanetsBuffer.Count <= 0
+                || _enemyPlanetsBuffer.Count <= 0) {
                 return;
             }
             for (int i = 0; i < 40; i++) {
-                Planet planet = list[StepModule.Random.Int(list.Count)];
-                Planet planet2 = list2[StepModule.Random.Int(list2.Count)];
+                Planet planet = _myPlanetsBuffer[StepModule.Random.Int(_myPlanetsBuffer.Count)];
+                Planet planet2 = _enemyPlanetsBuffer[StepModule.Random.Int(_enemyPlanetsBuffer.Count)];
                 DynamicArray<Planet> dynamicArray = RouteFinderModule.FindRoute(planet, planet2, false);
                 if (dynamicArray.Count <= 0) {
                     continue;
