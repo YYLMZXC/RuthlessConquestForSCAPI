@@ -79,7 +79,7 @@ namespace RuthlessConquest {
         }
 
         public static void ShowSetPlayerNameDialog(ContainerWidget parentWidget, Action handler) {
-            string text = string.IsNullOrEmpty(SettingsManager.PlayerName) ? GenerateName(Random.Shared.Int()) : SettingsManager.PlayerName;
+            string text = string.IsNullOrEmpty(SettingsManager.PlayerName) ? GenerateName(new Random().Int()) : SettingsManager.PlayerName;
             DialogsManager.ShowDialog(
                 parentWidget,
                 new TextBoxDialog(

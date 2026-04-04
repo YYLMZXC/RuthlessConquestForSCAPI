@@ -5,34 +5,35 @@ using Engine;
 namespace RuthlessConquest {
     public class RouteFinderModule : Module {
         public class AStar : AStar<Planet> {
-            public ShipsModule ShipsModule;
+            public RouteFinderModule RouteFinder;
 
             public Faction Faction;
 
             public Planet Destination;
 
-            public IEnumerable<Planet> Planets;
+            public DynamicArray<Planet> PlanetsForRoute;
 
             public override int Cost(Planet p1, Planet p2) {
                 if (p2.Faction == Faction) {
-                    return IntMath.Distance(p1.Position, p2.Position);
+                    return RouteFinder.GetDistance(p1, p2);
                 }
-                return 10 * IntMath.Distance(p1.Position, p2.Position);
+                return 10 * RouteFinder.GetDistance(p1, p2);
             }
 
-            public override int Heuristic(Planet p) => IntMath.ApproxDistance(p.Position, Destination.Position);
+            public override int Heuristic(Planet p) => RouteFinder.GetDistance(p, Destination);
 
             public override void Neighbors(Planet p, DynamicArray<Planet> neighbors) {
-                foreach (Planet planet in Planets) {
-                    if (planet != p
-                        && ShipsModule.TestReachability(p.Position, planet.Position)) {
-                        neighbors.Add(planet);
+                DynamicArray<Planet> cachedNeighbors = RouteFinder.PlanetNeighbors[p];
+                for (int i = 0; i < cachedNeighbors.Count; i++) {
+                    Planet neighbor = cachedNeighbors[i];
+                    if (PlanetsForRoute == null || PlanetsForRoute.Contains(neighbor)) {
+                        neighbors.Add(neighbor);
                     }
                 }
             }
 
             public override void StorageClear() {
-                foreach (Planet planet in Planets) {
+                foreach (Planet planet in RouteFinder.PlanetsModule.Planets) {
                     planet.AStarStorage = null;
                 }
             }
@@ -46,23 +47,76 @@ namespace RuthlessConquest {
 
         public AStar A = new();
 
+        public Dictionary<Planet, DynamicArray<Planet>> PlanetNeighbors = new();
+
+        public int[,] DistanceMatrix;
+
+        public Dictionary<Planet, int> PlanetToIndex = new();
+
         public Dictionary<(Planet, Planet), int> RouteDistances = new();
 
         public RouteFinderModule(Game game) : base(game) { }
+
+        public int GetDistance(Planet p1, Planet p2) {
+            return DistanceMatrix[PlanetToIndex[p1], PlanetToIndex[p2]];
+        }
+
+        public void CalculateNeighbors() {
+            PlanetNeighbors.Clear();
+            foreach (Planet planet in PlanetsModule.Planets) {
+                DynamicArray<Planet> neighbors = new();
+                foreach (Planet other in PlanetsModule.Planets) {
+                    if (other != planet && ShipsModule.TestReachability(planet.Position, other.Position)) {
+                        neighbors.Add(other);
+                    }
+                }
+                PlanetNeighbors[planet] = neighbors;
+            }
+        }
+
+        public void CalculateDistanceMatrix() {
+            int count = PlanetsModule.Planets.Count;
+            DistanceMatrix = new int[count, count];
+            PlanetToIndex.Clear();
+            for (int i = 0; i < count; i++) {
+                PlanetToIndex[PlanetsModule.Planets[i]] = i;
+            }
+            for (int i = 0; i < count; i++) {
+                Planet p1 = PlanetsModule.Planets[i];
+                DistanceMatrix[i, i] = 0;
+                for (int j = i + 1; j < count; j++) {
+                    Planet p2 = PlanetsModule.Planets[j];
+                    int dist = IntMath.Distance(p1.Position, p2.Position);
+                    DistanceMatrix[i, j] = dist;
+                    DistanceMatrix[j, i] = dist;
+                }
+            }
+        }
 
         public void FindRoute(DynamicArray<Planet> result, Planet start, Planet destination, IEnumerable<Planet> planets) {
             result.Clear();
             if (start == destination) {
                 return;
             }
+            // Lazy initialization of neighbors and distance matrix
+            if (PlanetNeighbors.Count == 0) {
+                CalculateNeighbors();
+            }
+            if (DistanceMatrix == null) {
+                CalculateDistanceMatrix();
+            }
             if (ShipsModule.TestReachability(start.Position, destination.Position)) {
                 result.Add(destination);
                 return;
             }
-            A.ShipsModule = ShipsModule;
+            DynamicArray<Planet> planetsArray = planets as DynamicArray<Planet>;
+            if (planetsArray == null) {
+                planetsArray = new DynamicArray<Planet>(planets);
+            }
+            A.RouteFinder = this;
             A.Faction = start.Faction;
             A.Destination = destination;
-            A.Planets = planets;
+            A.PlanetsForRoute = planetsArray;
             if (A.FindPath(result, start)) {
                 result.Reverse();
             }
@@ -103,33 +157,47 @@ namespace RuthlessConquest {
         }
 
         public void CalculateRouteDistances() {
+            // Lazy initialization of neighbors and distance matrix
+            if (PlanetNeighbors.Count == 0) {
+                CalculateNeighbors();
+            }
+            if (DistanceMatrix == null) {
+                CalculateDistanceMatrix();
+            }
+
             DynamicArray<Planet> dynamicArray = new();
-            foreach (Planet planet in PlanetsModule.Planets) {
-                foreach (Planet planet2 in PlanetsModule.Planets) {
-                    if (planet != planet2) {
-                        if (RouteDistances.TryGetValue((planet2, planet), out int value)) {
-                            RouteDistances[(planet, planet2)] = value;
-                            continue;
+            int count = PlanetsModule.Planets.Count;
+            for (int i = 0; i < count; i++) {
+                Planet planet = PlanetsModule.Planets[i];
+                RouteDistances[(planet, planet)] = 0;
+                for (int j = i + 1; j < count; j++) {
+                    Planet planet2 = PlanetsModule.Planets[j];
+
+                    // Optimization: Skip A* if directly reachable
+                    if (ShipsModule.TestReachability(planet.Position, planet2.Position)) {
+                        int directDist = GetDistance(planet, planet2);
+                        RouteDistances[(planet, planet2)] = directDist;
+                        RouteDistances[(planet2, planet)] = directDist;
+                        continue;
+                    }
+
+                    A.RouteFinder = this;
+                    A.Faction = Faction.None;
+                    A.Destination = planet2;
+                    A.PlanetsForRoute = null;
+                    dynamicArray.Clear();
+                    if (A.FindPath(dynamicArray, planet)) {
+                        dynamicArray.Add(planet);
+                        int num = 0;
+                        for (int k = 1; k < dynamicArray.Count; k++) {
+                            num += GetDistance(dynamicArray[k - 1], dynamicArray[k]);
                         }
-                        A.ShipsModule = ShipsModule;
-                        A.Faction = Faction.None;
-                        A.Destination = planet2;
-                        A.Planets = PlanetsModule.Planets;
-                        dynamicArray.Clear();
-                        if (A.FindPath(dynamicArray, planet)) {
-                            dynamicArray.Add(planet);
-                            int num = 0;
-                            for (int i = 1; i < dynamicArray.Count; i++) {
-                                num += IntMath.Distance(dynamicArray[i - 1].Position, dynamicArray[i].Position);
-                            }
-                            RouteDistances[(planet, planet2)] = num;
-                        }
-                        else {
-                            RouteDistances[(planet, planet2)] = int.MaxValue;
-                        }
+                        RouteDistances[(planet, planet2)] = num;
+                        RouteDistances[(planet2, planet)] = num;
                     }
                     else {
-                        RouteDistances[(planet, planet2)] = 0;
+                        RouteDistances[(planet, planet2)] = int.MaxValue;
+                        RouteDistances[(planet2, planet)] = int.MaxValue;
                     }
                 }
             }

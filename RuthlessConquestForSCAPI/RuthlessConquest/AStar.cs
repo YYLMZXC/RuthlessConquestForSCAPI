@@ -16,6 +16,8 @@ namespace RuthlessConquest {
             public int H;
 
             public bool IsClosed;
+
+            public int HeapIndex;
         }
 
         public int NodesCacheIndex;
@@ -126,30 +128,29 @@ namespace RuthlessConquest {
 
         public void HeapEnqueue(Node node) {
             OpenHeap.Add(node);
-            HeapifyFromPosToStart(OpenHeap.Count - 1);
+            int pos = OpenHeap.Count - 1;
+            node.HeapIndex = pos;
+            HeapifyFromPosToStart(pos);
         }
 
         public Node HeapDequeue() {
             Node result = OpenHeap[0];
             if (OpenHeap.Count <= 1) {
+                result.HeapIndex = -1;
                 OpenHeap.Clear();
                 return result;
             }
-            OpenHeap[0] = OpenHeap[OpenHeap.Count - 1];
+            Node lastNode = OpenHeap[OpenHeap.Count - 1];
+            OpenHeap[0] = lastNode;
+            lastNode.HeapIndex = 0;
             OpenHeap.RemoveAt(OpenHeap.Count - 1);
+            result.HeapIndex = -1;
             HeapifyFromPosToEnd(0);
             return result;
         }
 
         public void HeapUpdate(Node node) {
-            int pos = -1;
-            for (int i = 0; i < OpenHeap.Count; i++) {
-                if (OpenHeap[i] == node) {
-                    pos = i;
-                    break;
-                }
-            }
-            HeapifyFromPosToStart(pos);
+            HeapifyFromPosToStart(node.HeapIndex);
         }
 
         public void HeapifyFromPosToEnd(int pos) {
@@ -169,6 +170,8 @@ namespace RuthlessConquest {
                     Node value = OpenHeap[num];
                     OpenHeap[num] = OpenHeap[pos];
                     OpenHeap[pos] = value;
+                    OpenHeap[num].HeapIndex = num;
+                    OpenHeap[pos].HeapIndex = pos;
                     pos = num;
                     continue;
                 }
@@ -185,6 +188,8 @@ namespace RuthlessConquest {
                 if (node.F > node2.F) {
                     OpenHeap[num2] = node2;
                     OpenHeap[num] = node;
+                    OpenHeap[num2].HeapIndex = num2;
+                    OpenHeap[num].HeapIndex = num;
                     num = num2;
                     continue;
                 }
@@ -203,6 +208,7 @@ namespace RuthlessConquest {
             node.G = g;
             node.H = h;
             node.IsClosed = false;
+            node.HeapIndex = -1;
             return node;
         }
     }

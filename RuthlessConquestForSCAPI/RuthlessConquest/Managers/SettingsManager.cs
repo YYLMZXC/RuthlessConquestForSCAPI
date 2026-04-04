@@ -78,10 +78,10 @@ namespace RuthlessConquest {
         public static void Initialize() {
             PlayerName = string.Empty;
             PlayerGuid = Guid.NewGuid();
-            Faction = (Faction)Random.Shared.Int(6);
+            Faction = (Faction)new Random().Int(6);
             DefaultFleetStrength = 0.6f;
             ShowFlags = true;
-            LastColorScheme = Random.Shared.Int();
+            LastColorScheme = new Random().Int();
             publicMusicVolume = 0.5f;
             publicSfxVolume = 1f;
             PresentationInterval = 1;
