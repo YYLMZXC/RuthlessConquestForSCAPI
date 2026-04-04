@@ -117,6 +117,7 @@ namespace RuthlessConquest {
             MusicModule.Update();
             PlayersModule.Update();
             StepModule.Update();
+            ParticlesModule.Update();
         }
 
         public void Draw(Color colorTransform) {

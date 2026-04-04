@@ -28,19 +28,22 @@ namespace RuthlessConquest {
             particleSystem.Game = null;
         }
 
-        public void Draw(Color colorTransform, int layer) {
+        public void Update() {
             TmpParticleSystemList.Clear();
             foreach (ParticleSystemBase publicParticleSystem in publicParticleSystems) {
-                if (publicParticleSystem.Layer == layer) {
-                    TmpParticleSystemList.Add(publicParticleSystem);
-                }
+                TmpParticleSystemList.Add(publicParticleSystem);
             }
             foreach (ParticleSystemBase tmpParticleSystem in TmpParticleSystemList) {
                 if (tmpParticleSystem.Run(Time.FrameDuration)) {
                     RemoveParticleSystem(tmpParticleSystem);
                 }
-                else {
-                    tmpParticleSystem.Draw(CameraModule, colorTransform);
+            }
+        }
+
+        public void Draw(Color colorTransform, int layer) {
+            foreach (ParticleSystemBase publicParticleSystem in publicParticleSystems) {
+                if (publicParticleSystem.Layer == layer) {
+                    publicParticleSystem.Draw(CameraModule, colorTransform);
                 }
             }
         }
