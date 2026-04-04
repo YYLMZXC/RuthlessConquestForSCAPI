@@ -95,7 +95,7 @@ namespace RuthlessConquest {
                     num3 = num3 * planet2.DefenceFactor / 100;
                     num4 = num4 * 100 / planet2.DefenceFactor;
                 }
-                for (int j = 0; j < planet2.Satellites.Count(); j++) {
+                for (int j = 0; j < planet2.Satellites.Count; j++) {
                     num3 = num3 * 2 / 3;
                     num4 = num4 * 3 / 2 + 20;
                 }

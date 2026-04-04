@@ -44,10 +44,10 @@ namespace RuthlessConquest {
         public Satellite() => TargetAltitude = 190;
 
         public Satellite(Planet planet, int altitude) : this() {
-            Index = planet.Satellites.Count();
+            Index = planet.Satellites.Count;
             Planet = planet;
             Altitude = altitude >= 0 ? altitude : TargetAltitude;
-            if (planet.Satellites.Count() > 0) {
+            if (planet.Satellites.Count > 0) {
                 Point2 point = planet.Satellites.First().Position - planet.Position;
                 Position = planet.Position - point;
             }

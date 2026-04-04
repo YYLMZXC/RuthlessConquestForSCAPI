@@ -161,14 +161,14 @@ namespace RuthlessConquest {
         }
 
         public int GetSatelliteCost() {
-            if (Satellites.Count() != 0) {
+            if (Satellites.Count != 0) {
                 return 300;
             }
             return 150;
         }
 
         public bool CanLaunchSatellite(bool ignoreCost) {
-            if (Satellites.Count() < 2) {
+            if (Satellites.Count < 2) {
                 if (!ignoreCost) {
                     return ShipsCount >= GetSatelliteCost();
                 }
