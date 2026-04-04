@@ -14,6 +14,7 @@ namespace RuthlessConquest {
         public ButtonWidget StartButtonWidget;
         public ButtonWidget CancelButtonWidget;
         public ButtonWidget DisconnectButtonWidget;
+        public bool StopUpdating;
 
         public WaitingForPlayersDialog(Client client) {
             Client = client;
@@ -84,9 +85,13 @@ namespace RuthlessConquest {
         }
 
         public override void Update() {
+            if (StopUpdating) {
+                return;
+            }
             if (Client.Game.StepModule.IsGameStarted) {
                 DialogsManager.ShowDialog(Client.Game.Screen.GameWidget, new CountdownDialog(Client));
                 DialogsManager.HideDialog(this);
+                StopUpdating = true;
                 return;
             }
             if (GameImageTexture == null) {
