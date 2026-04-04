@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Engine;
-using Engine.Graphics;
 
 namespace RuthlessConquest {
     public class PlanetsModule : Module {
@@ -95,11 +94,10 @@ namespace RuthlessConquest {
                 return;
             }
             // Use HashSet for O(1) lookup instead of O(n) DynamicArray.Contains
-            HashSet<Planet> visited = new HashSet<Planet>(set.Count);
+            HashSet<Planet> visited = new(set.Count);
             for (int i = 0; i < set.Count; i++) {
                 visited.Add(set[i]);
             }
-
             for (int i = 0; i < set.Count; i++) {
                 Planet planet = set[i];
                 if (planet.Faction != PlayersModule.ControllingPlayer.Faction) {
@@ -211,6 +209,11 @@ namespace RuthlessConquest {
             }
             const int testR = 550;
             int shipRange1 = shipRange * 99 / 100;
+
+            // Spatial grid for O(1) neighbor lookup
+            int gridSize = shipRange1;
+            int gridCols = worldSize.X / gridSize + 1;
+            Dictionary<int, List<Point2>> spatialGrid = new();
             for (int j = 0; j < planetsCount; j++) {
                 for (int i = 0; i < 10000; i++) {
                     int requiredDistance = Math.Min(Math.Max(7000 - i, 1300), shipRange1 - 300);
@@ -222,12 +225,47 @@ namespace RuthlessConquest {
                     }
                     if (positions.Count == 0) {
                         positions.Add(position);
+                        // Add to spatial grid
+                        int cellX = position.X / gridSize;
+                        int cellY = position.Y / gridSize;
+                        int cellKey = cellY * gridCols + cellX;
+                        if (!spatialGrid.TryGetValue(cellKey, out List<Point2> cellList)) {
+                            cellList = new List<Point2>();
+                            spatialGrid[cellKey] = cellList;
+                        }
+                        cellList.Add(position);
                         break;
                     }
-                    int minDistance = positions.Min(p => IntMath.ApproxDistance(p, position));
+
+                    // Use spatial grid to find nearby planets efficiently
+                    int cellX2 = position.X / gridSize;
+                    int cellY2 = position.Y / gridSize;
+                    int minDistance = int.MaxValue;
+
+                    // Check 9 neighboring cells (current + 8 neighbors)
+                    for (int dx = -1; dx <= 1; dx++) {
+                        for (int dy = -1; dy <= 1; dy++) {
+                            int neighborCellKey = (cellY2 + dy) * gridCols + cellX2 + dx;
+                            if (spatialGrid.TryGetValue(neighborCellKey, out List<Point2> cellList)) {
+                                foreach (Point2 p in cellList) {
+                                    int dist = IntMath.ApproxDistance(p, position);
+                                    if (dist < minDistance) {
+                                        minDistance = dist;
+                                    }
+                                }
+                            }
+                        }
+                    }
                     if (minDistance >= requiredDistance
                         && minDistance <= shipRange1) {
                         positions.Add(position);
+                        // Add to spatial grid
+                        int cellKey2 = cellY2 * gridCols + cellX2;
+                        if (!spatialGrid.TryGetValue(cellKey2, out List<Point2> cellList2)) {
+                            cellList2 = new List<Point2>();
+                            spatialGrid[cellKey2] = cellList2;
+                        }
+                        cellList2.Add(position);
                         break;
                     }
                 }
