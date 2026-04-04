@@ -15,11 +15,11 @@ namespace RuthlessConquest {
         public static Dictionary<SoundBuffer, LastPlayedData> LastPlayedTime = new(16);
 
         // Cleanup configuration
-        private const int MaxDictionarySize = 256;          // Maximum entries before forced cleanup
-        private const double CleanupInterval = 30.0;        // Cleanup check interval in seconds
-        private const double EntryExpirationTime = 60.0;    // Time after which entries expire
+        const int MaxDictionarySize = 256; // Maximum entries before forced cleanup
+        const double CleanupInterval = 30.0; // Cleanup check interval in seconds
+        const double EntryExpirationTime = 60.0; // Time after which entries expire
 
-        private static double _lastCleanupTime;
+        static double _lastCleanupTime;
 
         public static void PlaySound(SoundBuffer soundBuffer, bool avoidRepetition, float volume = 1f, float pitch = 1f, float pan = 0f) {
             float num = volume * global::Game.SettingsManager.SoundsVolume;
@@ -29,7 +29,6 @@ namespace RuthlessConquest {
 
             // Periodic cleanup check
             TryCleanup();
-
             if (avoidRepetition) {
                 // Use indexer for single lookup instead of TryGetValue + indexer assignment
                 ref LastPlayedData value = ref CollectionsMarshal.GetValueRefOrAddDefault(LastPlayedTime, soundBuffer, out bool exists);
@@ -49,7 +48,7 @@ namespace RuthlessConquest {
         /// Periodically cleans up old entries to prevent memory leaks.
         /// Called automatically during PlaySound.
         /// </summary>
-        private static void TryCleanup() {
+        static void TryCleanup() {
             double currentTime = Time.FrameStartTime;
 
             // Only check at intervals to avoid performance impact
@@ -57,23 +56,20 @@ namespace RuthlessConquest {
                 && LastPlayedTime.Count < MaxDictionarySize) {
                 return;
             }
-
             _lastCleanupTime = currentTime;
 
             // Remove expired entries (not played recently)
             if (LastPlayedTime.Count > 0) {
                 double expirationThreshold = currentTime - EntryExpirationTime;
                 List<SoundBuffer> toRemove = null;
-
-                foreach (var kvp in LastPlayedTime) {
+                foreach (KeyValuePair<SoundBuffer, LastPlayedData> kvp in LastPlayedTime) {
                     if (kvp.Value.Time < expirationThreshold) {
                         toRemove ??= new List<SoundBuffer>();
                         toRemove.Add(kvp.Key);
                     }
                 }
-
                 if (toRemove != null) {
-                    foreach (var key in toRemove) {
+                    foreach (SoundBuffer key in toRemove) {
                         LastPlayedTime.Remove(key);
                     }
                 }
@@ -86,20 +82,17 @@ namespace RuthlessConquest {
         /// </summary>
         public static void ForceCleanup() {
             _lastCleanupTime = Time.FrameStartTime;
-
             if (LastPlayedTime.Count > 0) {
                 double expirationThreshold = Time.FrameStartTime - EntryExpirationTime;
                 List<SoundBuffer> toRemove = null;
-
-                foreach (var kvp in LastPlayedTime) {
+                foreach (KeyValuePair<SoundBuffer, LastPlayedData> kvp in LastPlayedTime) {
                     if (kvp.Value.Time < expirationThreshold) {
                         toRemove ??= new List<SoundBuffer>();
                         toRemove.Add(kvp.Key);
                     }
                 }
-
                 if (toRemove != null) {
-                    foreach (var key in toRemove) {
+                    foreach (SoundBuffer key in toRemove) {
                         LastPlayedTime.Remove(key);
                     }
                 }

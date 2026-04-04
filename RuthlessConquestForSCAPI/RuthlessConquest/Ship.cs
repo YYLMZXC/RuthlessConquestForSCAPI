@@ -226,7 +226,7 @@ namespace RuthlessConquest {
                     ParticlesModule.AddParticleSystem(new ExplosionParticleSystem(new Vector2(Position), velocity, 1f, 1f, GetColor()));
                 }
                 // Save reference before RemoveEntity sets Game to null
-                var shipsModule = Game.ShipsModule;
+                ShipsModule shipsModule = Game.ShipsModule;
                 Game.RemoveEntity(this);
                 // Return to pool after removal
                 shipsModule.ReturnShip(this);

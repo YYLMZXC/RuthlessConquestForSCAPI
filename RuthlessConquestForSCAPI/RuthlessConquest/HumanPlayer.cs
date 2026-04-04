@@ -104,7 +104,7 @@ namespace RuthlessConquest {
 
         public void IssueLaunchSatelliteOrder(Planet planet) {
             if (planet.CanLaunchSatellite(false)) {
-                AddOrderToOutgoingList(planet, new Planet[0], 0, true, Faction.None);
+                AddOrderToOutgoingList(planet, [], 0, true, Faction.None);
                 DeselectAllPlanets();
             }
         }
@@ -205,14 +205,13 @@ namespace RuthlessConquest {
 
         public void HandleClick(Segment2 click) {
             // 使用手动遍历替代LINQ，避免闭包和迭代器分配
-            DynamicArray<Planet> selectedPlanets = new DynamicArray<Planet>();
+            DynamicArray<Planet> selectedPlanets = [];
             foreach (Planet p in PlanetsModule.Planets) {
                 if (p.IsSelected) {
                     selectedPlanets.Add(p);
                 }
             }
             int selectedCount = selectedPlanets.Count;
-
             Planet planet = PlanetsModule.PickPlanet(click.Start);
             Planet planet2 = PlanetsModule.PickPlanet(click.End);
             Planet planet3 = planet == planet2 ? planet : null;

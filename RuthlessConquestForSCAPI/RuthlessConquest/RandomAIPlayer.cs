@@ -11,8 +11,8 @@ namespace RuthlessConquest {
         public int NextMoveStep;
 
         // Reusable buffers to avoid GC pressure from LINQ allocations
-        private readonly List<Planet> _myPlanetsBuffer = new();
-        private readonly List<Planet> _enemyPlanetsBuffer = new();
+        readonly List<Planet> _myPlanetsBuffer = new();
+        readonly List<Planet> _enemyPlanetsBuffer = new();
 
         public RandomAIPlayer() { }
 
@@ -33,14 +33,14 @@ namespace RuthlessConquest {
         /// <summary>
         /// Fills planet buffers with pre-filtered lists, avoiding LINQ allocations.
         /// </summary>
-        private void FillPlanetBuffers() {
+        void FillPlanetBuffers() {
             _myPlanetsBuffer.Clear();
             _enemyPlanetsBuffer.Clear();
-
-            foreach (var p in PlanetsModule.Planets) {
+            foreach (Planet p in PlanetsModule.Planets) {
                 if (p.Faction == Faction) {
                     _myPlanetsBuffer.Add(p);
-                } else {
+                }
+                else {
                     _enemyPlanetsBuffer.Add(p);
                 }
             }

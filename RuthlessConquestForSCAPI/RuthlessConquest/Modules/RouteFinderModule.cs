@@ -26,7 +26,8 @@ namespace RuthlessConquest {
                 DynamicArray<Planet> cachedNeighbors = RouteFinder.PlanetNeighbors[p];
                 for (int i = 0; i < cachedNeighbors.Count; i++) {
                     Planet neighbor = cachedNeighbors[i];
-                    if (PlanetsForRoute == null || PlanetsForRoute.Contains(neighbor)) {
+                    if (PlanetsForRoute == null
+                        || PlanetsForRoute.Contains(neighbor)) {
                         neighbors.Add(neighbor);
                     }
                 }
@@ -57,16 +58,15 @@ namespace RuthlessConquest {
 
         public RouteFinderModule(Game game) : base(game) { }
 
-        public int GetDistance(Planet p1, Planet p2) {
-            return DistanceMatrix[PlanetToIndex[p1], PlanetToIndex[p2]];
-        }
+        public int GetDistance(Planet p1, Planet p2) => DistanceMatrix[PlanetToIndex[p1], PlanetToIndex[p2]];
 
         public void CalculateNeighbors() {
             PlanetNeighbors.Clear();
             foreach (Planet planet in PlanetsModule.Planets) {
                 DynamicArray<Planet> neighbors = new();
                 foreach (Planet other in PlanetsModule.Planets) {
-                    if (other != planet && ShipsModule.TestReachability(planet.Position, other.Position)) {
+                    if (other != planet
+                        && ShipsModule.TestReachability(planet.Position, other.Position)) {
                         neighbors.Add(other);
                     }
                 }
@@ -164,7 +164,6 @@ namespace RuthlessConquest {
             if (DistanceMatrix == null) {
                 CalculateDistanceMatrix();
             }
-
             DynamicArray<Planet> dynamicArray = new();
             int count = PlanetsModule.Planets.Count;
             for (int i = 0; i < count; i++) {
@@ -180,7 +179,6 @@ namespace RuthlessConquest {
                         RouteDistances[(planet2, planet)] = directDist;
                         continue;
                     }
-
                     A.RouteFinder = this;
                     A.Faction = Faction.None;
                     A.Destination = planet2;

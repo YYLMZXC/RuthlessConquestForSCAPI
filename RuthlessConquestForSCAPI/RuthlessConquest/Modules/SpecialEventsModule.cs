@@ -1,7 +1,7 @@
+using System.Collections.Generic;
 using Engine;
 using Engine.OldSerialization;
 using Game;
-using System.Collections.Generic;
 
 namespace RuthlessConquest {
     public class SpecialEventsModule : Module {
@@ -61,12 +61,10 @@ namespace RuthlessConquest {
         public void SendAliens() {
             int num = MathUtils.Clamp(StepModule.Random.Int(PlanetsModule.Planets.Count / 12, PlanetsModule.Planets.Count / 6), 1, 5);
             // 手动遍历替代LINQ查询，减少中间对象和闭包分配
-            List<Faction> factions = new List<Faction>();
-            for (int i = 0; i < PlayersModule.Players.Count; i++)
-            {
+            List<Faction> factions = new();
+            for (int i = 0; i < PlayersModule.Players.Count; i++) {
                 Player p = PlayersModule.Players[i];
-                if (p.Status == FactionStatus.Undecided)
-                {
+                if (p.Status == FactionStatus.Undecided) {
                     factions.Add(p.Faction);
                 }
             }
@@ -95,14 +93,12 @@ namespace RuthlessConquest {
             int factionStrength = GetFactionStrength(faction);
             // 手动遍历替代Where().Sum()
             int num2 = 0;
-            for (int i = 0; i < factions.Count; i++)
-            {
-                if (factions[i] != faction)
-                {
+            for (int i = 0; i < factions.Count; i++) {
+                if (factions[i] != faction) {
                     num2 += GetFactionStrength(factions[i]);
                 }
             }
-            num2 /= (factions.Count - 1);
+            num2 /= factions.Count - 1;
             int num3 = factionStrength * Game.CreationParameters.AliensFactors.X / 100;
             int num4 = -num2 * Game.CreationParameters.AliensFactors.Y / 100;
             int z = Game.CreationParameters.AliensFactors.Z;
@@ -121,12 +117,10 @@ namespace RuthlessConquest {
 
         public void SendReinforcements() {
             // 手动遍历替代LINQ查询，减少中间对象和闭包分配
-            List<Faction> factions = new List<Faction>();
-            for (int i = 0; i < PlayersModule.Players.Count; i++)
-            {
+            List<Faction> factions = new();
+            for (int i = 0; i < PlayersModule.Players.Count; i++) {
                 Player p = PlayersModule.Players[i];
-                if (p.Status == FactionStatus.Undecided)
-                {
+                if (p.Status == FactionStatus.Undecided) {
                     factions.Add(p.Faction);
                 }
             }
@@ -135,12 +129,10 @@ namespace RuthlessConquest {
                 factions.Sort((a, b) => GetFactionStrength(a).CompareTo(GetFactionStrength(b)));
                 Faction faction = factions[0];
                 // 手动遍历替代Where().ToDynamicArray()
-                DynamicArray<Planet> dynamicArray2 = new DynamicArray<Planet>();
-                for (int i = 0; i < PlanetsModule.Planets.Count; i++)
-                {
+                DynamicArray<Planet> dynamicArray2 = new();
+                for (int i = 0; i < PlanetsModule.Planets.Count; i++) {
                     Planet p = PlanetsModule.Planets[i];
-                    if (p.Faction == faction)
-                    {
+                    if (p.Faction == faction) {
                         dynamicArray2.Add(p);
                     }
                 }
@@ -150,14 +142,12 @@ namespace RuthlessConquest {
                 int factionStrength = GetFactionStrength(faction);
                 // 手动遍历替代Where().Sum()
                 int num = 0;
-                for (int i = 0; i < factions.Count; i++)
-                {
-                    if (factions[i] != faction)
-                    {
+                for (int i = 0; i < factions.Count; i++) {
+                    if (factions[i] != faction) {
                         num += GetFactionStrength(factions[i]);
                     }
                 }
-                num /= (factions.Count - 1);
+                num /= factions.Count - 1;
                 int num2 = factionStrength * Game.CreationParameters.ReinforcementsFactors.X / 100;
                 int num3 = -num * Game.CreationParameters.ReinforcementsFactors.Y / 100;
                 int z = Game.CreationParameters.ReinforcementsFactors.Z;
@@ -176,8 +166,7 @@ namespace RuthlessConquest {
             // 手动遍历替代Sum()，减少闭包分配
             HashSet<Planet> planets = PlanetsModule.FactionOwnPlanets[(int)faction];
             int sum = 0;
-            foreach (Planet p in planets)
-            {
+            foreach (Planet p in planets) {
                 sum += p.ShipsCount + period / p.ProductionPeriod + p.Satellites.Count * Game.CreationParameters.SatelliteValue;
             }
             return ShipsModule.FactionOwnShips[(int)faction] + sum;

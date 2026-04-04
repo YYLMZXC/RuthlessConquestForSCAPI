@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using Engine;
 using Engine.Graphics;
 using Engine.OldSerialization;
@@ -21,14 +22,13 @@ namespace RuthlessConquest {
         }
 
         // Cache for ShipsCount.ToString() to avoid per-frame allocations
-        private static readonly Dictionary<int, string> _countStrings = new();
-        private static readonly Dictionary<int, string> _noticeCountStrings = new();
+        static readonly Dictionary<int, string> _countStrings = new();
+        static readonly Dictionary<int, string> _noticeCountStrings = new();
 
         // StringBuilder cache for formatted strings
-        [ThreadStatic]
-        private static System.Text.StringBuilder _sb;
+        [ThreadStatic] static System.Text.StringBuilder _sb;
 
-        private static System.Text.StringBuilder GetStringBuilder() {
+        static System.Text.StringBuilder GetStringBuilder() {
             if (_sb == null) {
                 _sb = new System.Text.StringBuilder(32);
             }
@@ -456,7 +456,7 @@ namespace RuthlessConquest {
                     if (NoProductionSteps > 0) {
                         // Format: "{NoProductionSteps / 60f:0}s"
                         int seconds = NoProductionSteps / 60;
-                        var sb = GetStringBuilder();
+                        StringBuilder sb = GetStringBuilder();
                         sb.Clear();
                         sb.Append(seconds);
                         sb.Append('s');
@@ -465,9 +465,11 @@ namespace RuthlessConquest {
                     else {
                         bool small = Math.Abs(ProductionRateForDisplay) < 10;
                         // Format: "{ProductionRateForDisplay.ToString(format)}/m"
-                        var sb = GetStringBuilder();
+                        StringBuilder sb = GetStringBuilder();
                         sb.Clear();
-                        if (ProductionRateForDisplay >= 0) sb.Append('+');
+                        if (ProductionRateForDisplay >= 0) {
+                            sb.Append('+');
+                        }
                         if (small) {
                             sb.Append(ProductionRateForDisplay.ToString("0.0"));
                         }
@@ -494,7 +496,7 @@ namespace RuthlessConquest {
                 && SettingsManager.DisplayProductionRateOfPlanets) {
                 // Format: "{NoProductionSteps / 60f:0}s"
                 int secondsDisplay = NoProductionSteps / 60;
-                var sbDisplay = GetStringBuilder();
+                StringBuilder sbDisplay = GetStringBuilder();
                 sbDisplay.Clear();
                 sbDisplay.Append(secondsDisplay);
                 sbDisplay.Append('s');
@@ -554,7 +556,7 @@ namespace RuthlessConquest {
                 return;
             }
             FlatBatch2D batch = CameraModule.PrimitivesRenderer.FlatBatch(-1);
-            var planets = PlanetsModule.Planets;
+            ReadOnlyList<Planet> planets = PlanetsModule.Planets;
             for (int i = 0; i < planets.Count; i++) {
                 Planet item = planets[i];
                 if (!ShipsModule.TestReachability(item.Position, Position)) {

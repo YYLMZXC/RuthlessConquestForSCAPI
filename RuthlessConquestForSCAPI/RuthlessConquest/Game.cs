@@ -112,7 +112,8 @@ namespace RuthlessConquest {
 
             // O(1) removal using swap-with-last
             int idx = entity.EntityIndex;
-            if (idx >= 0 && idx < publicEntities.Count) {
+            if (idx >= 0
+                && idx < publicEntities.Count) {
                 int lastIdx = publicEntities.Count - 1;
                 if (idx < lastIdx) {
                     Entity last = publicEntities[lastIdx];

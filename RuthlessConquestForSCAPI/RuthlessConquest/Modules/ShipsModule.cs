@@ -1,8 +1,6 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Engine;
-using Engine.Graphics;
 
 namespace RuthlessConquest {
     public class ShipsModule : Module {
@@ -13,8 +11,8 @@ namespace RuthlessConquest {
         public int[] FactionOwnShips = new int[7];
 
         // Ship object pool to reduce GC pressure
-        private readonly Stack<Ship> _shipPool = new();
-        private const int MaxPoolSize = 1000;
+        readonly Stack<Ship> _shipPool = new();
+        const int MaxPoolSize = 1000;
 
         public ShipsModule(Game game) : base(game) { }
 
@@ -31,7 +29,8 @@ namespace RuthlessConquest {
         /// </summary>
         public void RemoveShip(Ship ship) {
             int idx = ship.Index;
-            if (idx >= 0 && idx < publicShips.Count) {
+            if (idx >= 0
+                && idx < publicShips.Count) {
                 int lastIdx = publicShips.Count - 1;
                 if (idx < lastIdx) {
                     // Swap with last element
@@ -57,7 +56,8 @@ namespace RuthlessConquest {
         /// Return a Ship to the pool for reuse.
         /// </summary>
         public void ReturnShip(Ship ship) {
-            if (ship == null || _shipPool.Count >= MaxPoolSize) {
+            if (ship == null
+                || _shipPool.Count >= MaxPoolSize) {
                 return;
             }
             ship.Reset();
@@ -142,8 +142,8 @@ namespace RuthlessConquest {
 
         public void Draw(Color colorTransform) {
             // Calculate view frustum bounds in world coordinates
-            var screenMatrix = CameraModule.ScreenToWorldMatrix;
-            var gameWidget = Game.Screen?.GameWidget;
+            Matrix screenMatrix = CameraModule.ScreenToWorldMatrix;
+            GameWidget gameWidget = Game.Screen?.GameWidget;
 
             // Fallback: if gameWidget is null, draw all ships without culling
             if (gameWidget == null) {
@@ -163,7 +163,6 @@ namespace RuthlessConquest {
             float maxX = MathUtils.Max(worldMin.X, worldMax.X) + 200f;
             float minY = MathUtils.Min(worldMin.Y, worldMax.Y) - 200f;
             float maxY = MathUtils.Max(worldMin.Y, worldMax.Y) + 200f;
-
             foreach (Ship ship in Ships) {
                 // If ship was ever visible, skip frustum check
                 if (ship.WasVisible) {
@@ -172,8 +171,11 @@ namespace RuthlessConquest {
                 }
 
                 // Check if ship is in view frustum
-                var pos = ship.Position;
-                if (pos.X >= minX && pos.X <= maxX && pos.Y >= minY && pos.Y <= maxY) {
+                Point2 pos = ship.Position;
+                if (pos.X >= minX
+                    && pos.X <= maxX
+                    && pos.Y >= minY
+                    && pos.Y <= maxY) {
                     ship.WasVisible = true;
                     ship.Draw(colorTransform);
                 }
