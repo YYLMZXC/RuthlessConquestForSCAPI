@@ -94,6 +94,12 @@ namespace RuthlessConquest {
             if (PlayersModule.ControllingPlayer == null) {
                 return;
             }
+            // Use HashSet for O(1) lookup instead of O(n) DynamicArray.Contains
+            HashSet<Planet> visited = new HashSet<Planet>(set.Count);
+            for (int i = 0; i < set.Count; i++) {
+                visited.Add(set[i]);
+            }
+
             for (int i = 0; i < set.Count; i++) {
                 Planet planet = set[i];
                 if (planet.Faction != PlayersModule.ControllingPlayer.Faction) {
@@ -101,7 +107,7 @@ namespace RuthlessConquest {
                 }
                 foreach (Planet planet2 in Planets) {
                     if (ShipsModule.TestReachability(planet2.Position, planet.Position)
-                        && !set.Contains(planet2)) {
+                        && visited.Add(planet2)) {
                         set.Add(planet2);
                     }
                 }
