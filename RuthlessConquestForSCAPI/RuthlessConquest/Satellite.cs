@@ -26,6 +26,8 @@ namespace RuthlessConquest {
 
         public DynamicArray<Ship> TmpShips = new();
 
+        public DynamicArray<Ship> BestTargetShips = new();
+
         public Planet Planet { get; set; }
 
         public Point2 Position { get; set; }
@@ -178,7 +180,7 @@ namespace RuthlessConquest {
             int num = 1750;
             int num2 = 250;
             int num3 = 250;
-            DynamicArray<Ship> dynamicArray = new();
+            BestTargetShips.Clear();
             for (int i = -num; i <= num; i += num3) {
                 for (int j = -num; j <= num; j += num3) {
                     if (IntMath.LengthSquared(i, j) > num * num) {
@@ -218,27 +220,27 @@ namespace RuthlessConquest {
                         }
                     }
                     if (TmpShips.Count > 0
-                        && TmpShips.Count > dynamicArray.Count) {
-                        dynamicArray.Clear();
-                        dynamicArray.AddRange(TmpShips);
+                        && TmpShips.Count > BestTargetShips.Count) {
+                        BestTargetShips.Clear();
+                        BestTargetShips.AddRange(TmpShips);
                     }
                 }
             }
-            if (dynamicArray.Count <= 0) {
+            if (BestTargetShips.Count <= 0) {
                 return;
             }
             Point2 zero = Point2.Zero;
-            foreach (Ship item4 in dynamicArray) {
+            foreach (Ship item4 in BestTargetShips) {
                 zero += item4.Position;
             }
-            zero /= dynamicArray.Count;
-            Point2 position = dynamicArray.First().Position;
-            foreach (Ship item5 in dynamicArray) {
+            zero /= BestTargetShips.Count;
+            Point2 position = BestTargetShips.First().Position;
+            foreach (Ship item5 in BestTargetShips) {
                 if (IntMath.DistanceSquared(item5.Position, zero) < IntMath.DistanceSquared(position, zero)) {
                     position = item5.Position;
                 }
             }
-            foreach (Ship item6 in dynamicArray) {
+            foreach (Ship item6 in BestTargetShips) {
                 int num4 = IntMath.ApproxDistance(position, item6.Position);
                 int num5 = 100 * (num2 - num4) / num2;
                 if (StepModule.Random.Int(100) < num5) {
