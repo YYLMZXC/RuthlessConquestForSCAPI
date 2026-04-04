@@ -142,7 +142,7 @@ namespace RuthlessConquest {
 
         public static int CalculateSeed(string s) {
             if (string.IsNullOrEmpty(s)) {
-                return new Random().Int();
+                return Random.Shared.Int();
             }
             int num = 0;
             for (int i = 0; i < s.Length; i++) {

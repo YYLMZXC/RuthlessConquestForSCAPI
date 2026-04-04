@@ -5,9 +5,9 @@ using Game;
 
 namespace RuthlessConquest {
     public class BackgroundWidget : Widget {
-        public static float Seed = new Random().Float(0f, 1000f);
+        public static float Seed = Random.Shared.Float(0f, 1000f);
 
-        public static Vector2 Shift = new Random().Vector2(10000f);
+        public static Vector2 Shift = Random.Shared.Vector2(10000f);
 
         public static int LastAnimateFrame = -1;
 

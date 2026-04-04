@@ -252,7 +252,7 @@ namespace RuthlessConquest {
                 : GameScreen.Client.Game.CreationParameters.CreatingPlayerFaction;
             Planet1Widget.FillColor = Planet.GetColor(faction);
             ShipsWidget.FillColor = Ship.GetColor(faction);
-            Planet2Widget.FillColor = Planet.GetColor((Faction)((int)(faction + new Random().Int(4) + 1) % 6));
+            Planet2Widget.FillColor = Planet.GetColor((Faction)((int)(faction + Random.Shared.Int(4) + 1) % 6));
             JsonArray tipsArray = LanguageControl.jsonNode["RCTips"]?.AsArray();
             if (tipsArray == null) {
                 return;
