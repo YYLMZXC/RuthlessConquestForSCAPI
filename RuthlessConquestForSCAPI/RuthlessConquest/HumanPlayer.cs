@@ -259,14 +259,7 @@ namespace RuthlessConquest {
             Planet planet2 = PlanetsModule.PickPlanet(click.End);
             Planet planet3 = planet == planet2 ? planet : null;
             if (planet3 != null) {
-                // 使用手动遍历替代LINQ
-                DynamicArray<Planet> selectedPlanets = new DynamicArray<Planet>();
-                foreach (Planet p in PlanetsModule.Planets) {
-                    if (p.IsSelected) {
-                        selectedPlanets.Add(p);
-                    }
-                }
-                OrderDialog orderDialog = new(this, planet3, selectedPlanets);
+                OrderDialog orderDialog = new(this, planet3, PlanetsModule.Planets.Where(p => p.IsSelected));
                 if (orderDialog.ListWidget.Items.Count > 0) {
                     AudioManager.PlaySound(Sounds.Click, false);
                     DialogsManager.ShowDialog(Game.Screen, orderDialog);
@@ -278,14 +271,7 @@ namespace RuthlessConquest {
         public void HandleHold(Vector2 hold) {
             Planet planet = PlanetsModule.PickPlanet(hold);
             if (planet != null) {
-                // 使用手动遍历替代LINQ
-                DynamicArray<Planet> selectedPlanets = new DynamicArray<Planet>();
-                foreach (Planet p in PlanetsModule.Planets) {
-                    if (p.IsSelected) {
-                        selectedPlanets.Add(p);
-                    }
-                }
-                OrderDialog orderDialog = new(this, planet, selectedPlanets);
+                OrderDialog orderDialog = new(this, planet, PlanetsModule.Planets.Where(p => p.IsSelected));
                 if (orderDialog.ListWidget.Items.Count > 0) {
                     AudioManager.PlaySound(Sounds.Click, false);
                     DialogsManager.ShowDialog(Game.Screen, orderDialog);
