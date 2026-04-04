@@ -81,16 +81,12 @@ namespace RuthlessConquest {
                     tmpPlanets.ShowRangeDisc = true;
                 }
             }
-            foreach (Planet planet2 in Planets) {
-                planet2.DrawPlanet(colorTransform);
-            }
             foreach (Planet planet in Planets) {
+                planet.DrawPlanet(colorTransform);
                 foreach (Satellite satellite in planet.Satellites) {
                     satellite.Draw(colorTransform);
                 }
-            }
-            foreach (Planet planet3 in Planets) {
-                planet3.DrawOverlays(colorTransform);
+                planet.DrawOverlays(colorTransform);
             }
         }
 
