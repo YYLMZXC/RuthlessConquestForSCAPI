@@ -166,16 +166,23 @@ namespace RuthlessConquest {
             while (!IsDisposing) {
                 double realTime = Time.RealTime;
                 Config.Run();
+                double realTime2;
+                List<KeyValuePair<IPEndPoint, double>> usersSnapshot;
                 lock (Peer.Lock) {
-                    double realTime2 = Time.RealTime;
-                    ToRemove.Clear();
-                    foreach (KeyValuePair<IPEndPoint, double> recentlySeenUser in RecentlySeenUsers) {
-                        if (realTime2 > recentlySeenUser.Value + 60.0) {
-                            ToRemove.Add(recentlySeenUser.Key);
-                        }
+                    realTime2 = Time.RealTime;
+                    usersSnapshot = new List<KeyValuePair<IPEndPoint, double>>(RecentlySeenUsers);
+                }
+                ToRemove.Clear();
+                foreach (KeyValuePair<IPEndPoint, double> recentlySeenUser in usersSnapshot) {
+                    if (realTime2 > recentlySeenUser.Value + 60.0) {
+                        ToRemove.Add(recentlySeenUser.Key);
                     }
-                    foreach (IPEndPoint item in ToRemove) {
-                        RecentlySeenUsers.Remove(item);
+                }
+                if (ToRemove.Count > 0) {
+                    lock (Peer.Lock) {
+                        foreach (IPEndPoint item in ToRemove) {
+                            RecentlySeenUsers.Remove(item);
+                        }
                     }
                 }
                 while (Time.RealTime >= num) {
