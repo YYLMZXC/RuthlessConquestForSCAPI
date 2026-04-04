@@ -554,7 +554,12 @@ namespace RuthlessConquest {
                 return;
             }
             FlatBatch2D batch = CameraModule.PrimitivesRenderer.FlatBatch(-1);
-            foreach (Planet item in PlanetsModule.Planets.Where(p => ShipsModule.TestReachability(p.Position, Position))) {
+            var planets = PlanetsModule.Planets;
+            for (int i = 0; i < planets.Count; i++) {
+                Planet item = planets[i];
+                if (!ShipsModule.TestReachability(item.Position, Position)) {
+                    continue;
+                }
                 if (!item.IsControllingPlayerPlanet
                     || PlanetsModule.Planets.IndexOf(item) > PlanetsModule.Planets.IndexOf(this)) {
                     Vector2 p2 = new(Position);
