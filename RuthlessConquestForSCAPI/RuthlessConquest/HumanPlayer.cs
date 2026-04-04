@@ -204,7 +204,15 @@ namespace RuthlessConquest {
         }
 
         public void HandleClick(Segment2 click) {
-            IEnumerable<Planet> enumerable = PlanetsModule.Planets.Where(p => p.IsSelected);
+            // 使用手动遍历替代LINQ，避免闭包和迭代器分配
+            DynamicArray<Planet> selectedPlanets = new DynamicArray<Planet>();
+            foreach (Planet p in PlanetsModule.Planets) {
+                if (p.IsSelected) {
+                    selectedPlanets.Add(p);
+                }
+            }
+            int selectedCount = selectedPlanets.Count;
+
             Planet planet = PlanetsModule.PickPlanet(click.Start);
             Planet planet2 = PlanetsModule.PickPlanet(click.End);
             Planet planet3 = planet == planet2 ? planet : null;
@@ -216,13 +224,13 @@ namespace RuthlessConquest {
                     AudioManager.PlaySound(planet3.IsSelected ? Sounds.Select : Sounds.Deselect, false);
                 }
                 else if (!Keyboard.IsKeyDown(Key.Shift)
-                    && enumerable.Count() > 0) {
-                    if (enumerable.Count() > 1
-                        || enumerable.ElementAt(0) != planet3) {
-                        IssueMoveOrder(planet3, enumerable, SettingsManager.DefaultFleetStrength, Faction.None);
+                    && selectedCount > 0) {
+                    if (selectedCount > 1
+                        || selectedPlanets[0] != planet3) {
+                        IssueMoveOrder(planet3, selectedPlanets, SettingsManager.DefaultFleetStrength, Faction.None);
                     }
-                    else if (enumerable.Count() == 1
-                        && enumerable.ElementAt(0) == planet3) {
+                    else if (selectedCount == 1
+                        && selectedPlanets[0] == planet3) {
                         DeselectAllPlanets();
                         AudioManager.PlaySound(Sounds.Deselect, false);
                         if (planet3.ContinuousOrderRoute != null) {
@@ -239,7 +247,7 @@ namespace RuthlessConquest {
                 }
             }
             else if (!Keyboard.IsKeyDown(Key.Shift)) {
-                if (enumerable.Count() > 0) {
+                if (selectedCount > 0) {
                     AudioManager.PlaySound(Sounds.Deselect, false);
                 }
                 DeselectAllPlanets();
@@ -251,7 +259,14 @@ namespace RuthlessConquest {
             Planet planet2 = PlanetsModule.PickPlanet(click.End);
             Planet planet3 = planet == planet2 ? planet : null;
             if (planet3 != null) {
-                OrderDialog orderDialog = new(this, planet3, PlanetsModule.Planets.Where(p => p.IsSelected));
+                // 使用手动遍历替代LINQ
+                DynamicArray<Planet> selectedPlanets = new DynamicArray<Planet>();
+                foreach (Planet p in PlanetsModule.Planets) {
+                    if (p.IsSelected) {
+                        selectedPlanets.Add(p);
+                    }
+                }
+                OrderDialog orderDialog = new(this, planet3, selectedPlanets);
                 if (orderDialog.ListWidget.Items.Count > 0) {
                     AudioManager.PlaySound(Sounds.Click, false);
                     DialogsManager.ShowDialog(Game.Screen, orderDialog);
@@ -263,7 +278,14 @@ namespace RuthlessConquest {
         public void HandleHold(Vector2 hold) {
             Planet planet = PlanetsModule.PickPlanet(hold);
             if (planet != null) {
-                OrderDialog orderDialog = new(this, planet, PlanetsModule.Planets.Where(p => p.IsSelected));
+                // 使用手动遍历替代LINQ
+                DynamicArray<Planet> selectedPlanets = new DynamicArray<Planet>();
+                foreach (Planet p in PlanetsModule.Planets) {
+                    if (p.IsSelected) {
+                        selectedPlanets.Add(p);
+                    }
+                }
+                OrderDialog orderDialog = new(this, planet, selectedPlanets);
                 if (orderDialog.ListWidget.Items.Count > 0) {
                     AudioManager.PlaySound(Sounds.Click, false);
                     DialogsManager.ShowDialog(Game.Screen, orderDialog);
@@ -273,19 +295,27 @@ namespace RuthlessConquest {
         }
 
         public void HandleDrag(Segment2 drag) {
-            int num = PlanetsModule.Planets.Where(p => p.IsSelected).Count();
+            // 使用手动遍历替代LINQ计数
+            int initialSelectedCount = 0;
+            foreach (Planet p in PlanetsModule.Planets) {
+                if (p.IsSelected) {
+                    initialSelectedCount++;
+                }
+            }
             DeselectAllPlanets();
             Vector2 v = Vector2.Transform(drag.Start, CameraModule.ScreenToWorldMatrix);
             Vector2 v2 = Vector2.Transform(drag.End, CameraModule.ScreenToWorldMatrix);
             BoundingRectangle boundingRectangle = new(Vector2.Min(v, v2), Vector2.Max(v, v2));
+            int newSelectedCount = 0;
             foreach (Planet planet in PlanetsModule.Planets) {
                 if (planet.Faction == Faction
                     && boundingRectangle.Intersection(new BoundingCircle(new Vector2(planet.Position), planet.Radius))) {
                     BlinkPlanets = false;
                     planet.IsSelected = true;
+                    newSelectedCount++;
                 }
             }
-            if (PlanetsModule.Planets.Where(p => p.IsSelected).Count() > num) {
+            if (newSelectedCount > initialSelectedCount) {
                 AudioManager.PlaySound(Sounds.Select, true);
             }
         }
